@@ -16,7 +16,7 @@ const template = readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const ssr = await import(pathToFileURL(path.resolve('dist-ssr/entry-server.js')).href);
 
 const LANGS = ['fr', 'en', 'es'];
-const PATHS = ['/', '/services', '/activites', '/expertise', '/formations', '/chiffres', '/blog', '/equipe', '/faq', '/contact'];
+const PATHS = ['/', '/qui-sommes-nous', '/services', '/expertise', '/realisations', '/formations', '/chiffres', '/blog', '/equipe', '/faq', '/contact', '/mentions-legales'];
 const localePath = (p, l) => (l === 'fr' ? p : p === '/' ? `/${l}` : `/${l}${p}`);
 
 let site = null;
@@ -50,7 +50,7 @@ function cspMeta(page) {
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: blob: https:", // photos envoyées via le Chef (Supabase), tuiles de la carte
     "connect-src 'self'",
-    "frame-src 'none'",
+    "frame-src https://www.youtube-nocookie.com", // vidéo de la page Réalisations, chargée au clic
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

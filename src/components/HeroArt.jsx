@@ -790,8 +790,8 @@ function Parcours() {
   const { L, t: tr } = useLang();
   const { listes } = useSite();
   const mods = (listes.formations || []).filter((f) => f.visible !== false).slice(0, 5).map((f) => ({ titre: L(f.titre), duree: f.duree }));
-  const data = useRef({ mods, cert: tr('formations_certifiee'), days: tr('formations_jours_court') });
-  data.current = { mods, cert: tr('formations_certifiee'), days: tr('formations_jours_court') };
+  const data = useRef({ mods, cert: tr('formations_certifiee') });
+  data.current = { mods, cert: tr('formations_certifiee') };
   const st = useRef(null);
   useLoop(ref, (t) => {
     const cv = ref.current; if (!cv) return;
@@ -858,15 +858,14 @@ function Parcours() {
       // fiche du module, à gauche du tube, reliée par un trait (grand écran seulement)
       if (!wide) return;
       ctx.font = `600 ${fs}px Manrope, system-ui, sans-serif`;
-      const label = m.titre; const sub = `${m.duree} ${D.days}`; const tw = Math.max(ctx.measureText(label).width, ctx.measureText(sub).width);
-      const bw = tw + fs * 2.4; const bh = fs * 3.2;
+      const label = m.titre; const tw = ctx.measureText(label).width; // titre seul : la durée n'est plus affichée ici
+      const bw = tw + fs * 2.4; const bh = fs * 2.3;
       const lx = S.x0 - cw * 0.35 - bw; const ly = ny; ctx.globalAlpha = on;
       ctx.strokeStyle = 'rgba(197,255,120,0.6)'; ctx.lineWidth = dpr; ctx.setLineDash([3 * dpr, 3 * dpr]); ctx.beginPath(); ctx.moveTo(nx - dpr * 6, ny); ctx.lineTo(lx + bw, ly); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = 'rgba(12,40,22,0.72)'; ctx.strokeStyle = 'rgba(255,255,255,0.18)';
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly - bh / 2, bw, bh, fs * 0.8) : ctx.rect(lx, ly - bh / 2, bw, bh); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#8bc34a'; ctx.beginPath(); ctx.arc(lx + fs * 0.9, ly - fs * 0.45, fs * 0.28, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx + fs * 1.5, ly - fs * 0.45);
-      ctx.font = `500 ${fs * 0.85}px Manrope, system-ui, sans-serif`; ctx.fillStyle = 'rgba(197,255,120,0.85)'; ctx.fillText(sub, lx + fs * 1.5, ly + fs * 0.7);
+      ctx.fillStyle = '#8bc34a'; ctx.beginPath(); ctx.arc(lx + fs * 0.9, ly, fs * 0.28, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx + fs * 1.5, ly);
       ctx.globalAlpha = 1;
     });
     // Nutriments qui descendent la racine, une fois le parcours terminé

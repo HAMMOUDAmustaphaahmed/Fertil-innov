@@ -7,7 +7,7 @@ const T = (fr, en, es) => ({ fr, en, es });
 
 export const GUIDE = [
   {
-    id: 'fertiliser-le-sol-naturellement', emoji: '🌱', service: 'biofertilisation',
+    id: 'fertiliser-le-sol-naturellement', emoji: '🌱', service: 'microbiologie',
     titre: T('Comment fertiliser un sol naturellement ?', 'How to fertilise soil naturally', '¿Cómo fertilizar el suelo de forma natural?'),
     question: T('Peut-on fertiliser un sol sans engrais chimiques ?', 'Can you fertilise soil without chemical fertilisers?', '¿Se puede fertilizar un suelo sin fertilizantes químicos?'),
     resume: T('Oui : la biofertilisation remplace une grande partie des engrais de synthèse par des microorganismes qui rendent l’azote, le phosphore et le potassium disponibles pour la plante.', 'Yes: biofertilisation replaces much of the synthetic fertiliser with microorganisms that make nitrogen, phosphorus and potassium available to the plant.', 'Sí: la biofertilización sustituye gran parte de los fertilizantes sintéticos por microorganismos que hacen disponibles el nitrógeno, el fósforo y el potasio para la planta.'),
@@ -31,7 +31,7 @@ export const GUIDE = [
     motsCles: T('analyse de sol, diagnostic de sol, laboratoire analyse de sol Montpellier, test de sol agricole', 'soil analysis, soil test, soil testing laboratory, agricultural soil test', 'análisis de suelo, diagnóstico de suelo, laboratorio de análisis de suelo, test de suelo agrícola'),
   },
   {
-    id: 'mycorhizes', emoji: '🍄', service: 'biofertilisation',
+    id: 'mycorhizes', emoji: '🍄', service: 'microbiologie',
     titre: T('Mycorhizes : le réseau qui nourrit les plantes', 'Mycorrhizae: the network that feeds plants', 'Micorrizas: la red que alimenta a las plantas'),
     question: T('À quoi servent les mycorhizes ?', 'What do mycorrhizae do?', '¿Para qué sirven las micorrizas?'),
     resume: T('Les champignons mycorhiziens prolongent les racines de plusieurs mètres, apportent phosphore et eau, et réduisent les besoins en irrigation.', 'Mycorrhizal fungi extend roots by several metres, supply phosphorus and water, and cut irrigation needs.', 'Los hongos micorrícicos prolongan las raíces varios metros, aportan fósforo y agua, y reducen las necesidades de riego.'),
@@ -39,7 +39,7 @@ export const GUIDE = [
     motsCles: T('mycorhizes, champignons mycorhiziens, inoculum mycorhizien, symbiose racinaire', 'mycorrhizae, mycorrhizal fungi, mycorrhizal inoculant, root symbiosis', 'micorrizas, hongos micorrícicos, inóculo micorrícico, simbiosis radicular'),
   },
   {
-    id: 'depollution-des-sols', emoji: '♻️', service: 'remediation',
+    id: 'depollution-des-sols', emoji: '♻️', service: 'phytomanagement',
     titre: T('Dépollution des sols par les plantes et les microbes', 'Cleaning polluted soils with plants and microbes', 'Descontaminación de suelos con plantas y microbios'),
     question: T('Comment dépolluer un sol contaminé sans l’excaver ?', 'How can contaminated soil be cleaned without excavation?', '¿Cómo descontaminar un suelo sin excavarlo?'),
     resume: T('La phytoremédiation et la bioaugmentation immobilisent ou dégradent métaux lourds et hydrocarbures sur place, avec un suivi par analyses.', 'Phytoremediation and bioaugmentation immobilise or degrade heavy metals and hydrocarbons on site, monitored by analyses.', 'La fitorremediación y la bioaumentación inmovilizan o degradan metales pesados e hidrocarburos in situ, con seguimiento por análisis.'),
@@ -55,7 +55,7 @@ export const GUIDE = [
     motsCles: T('sol vivant, fertilité du sol, agriculture régénérative, agroécologie, carbone du sol', 'living soil, soil fertility, regenerative agriculture, agroecology, soil carbon', 'suelo vivo, fertilidad del suelo, agricultura regenerativa, agroecología, carbono del suelo'),
   },
   {
-    id: 'biostimulants-biocontrole', emoji: '🧪', service: 'microbiologie',
+    id: 'biostimulants-biocontrole', emoji: '🧪', service: 'biosolutions',
     titre: T('Biostimulants et biocontrôle : protéger sans pesticides', 'Biostimulants and biocontrol: protecting without pesticides', 'Bioestimulantes y biocontrol: proteger sin pesticidas'),
     question: T('Quelle différence entre un biostimulant, un biofertilisant et un agent de biocontrôle ?', 'What is the difference between a biostimulant, a biofertiliser and a biocontrol agent?', '¿Qué diferencia hay entre un bioestimulante, un biofertilizante y un agente de biocontrol?'),
     resume: T('Le biofertilisant nourrit, le biostimulant renforce la plante face aux stress, l’agent de biocontrôle (Trichoderma, Bacillus, Streptomyces) protège contre les pathogènes. Tous sont vivants et doivent être contrôlés.', 'A biofertiliser feeds, a biostimulant strengthens the plant against stress, a biocontrol agent (Trichoderma, Bacillus, Streptomyces) protects against pathogens. All are alive and must be quality-controlled.', 'El biofertilizante nutre, el bioestimulante refuerza la planta frente al estrés, el agente de biocontrol (Trichoderma, Bacillus, Streptomyces) protege frente a patógenos. Todos están vivos y deben controlarse.'),

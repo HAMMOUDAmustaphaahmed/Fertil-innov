@@ -32,11 +32,10 @@ export const IMAGE_SLOTS = {
   logo: { label: 'Logo du header', page: 'Global', defaut: '/images/logo.webp' },
   logo_rond: { label: 'Logo rond du pied de page', page: 'Global', defaut: '/images/logo-rond.webp' },
   contact: { label: 'Bandeau de la page Contact', page: 'Contact', defaut: '/images/contact.webp' },
-  activite_approche: { label: 'Activité « Notre approche »', page: 'Activités', defaut: '/images/labo-analyse.webp' },
-  activite_microorganismes: { label: 'Activité « Chasseurs de microorganismes »', page: 'Activités', defaut: '/images/microscope.webp' },
-  activite_biofertilisation: { label: 'Activité « Biofertilisation »', page: 'Activités', defaut: '/images/racines.webp' },
-  activite_rehabilitation: { label: 'Activité « Réhabilitation »', page: 'Activités', defaut: '/images/site-rehabilite.webp' },
-  activite_innovation: { label: 'Activité « Innovation »', page: 'Activités', defaut: '/images/labo-recherche.webp' },
+  activite_biofertilisation: { label: 'Expertise « Biofertilisation intelligente »', page: 'Expertise', defaut: '/images/nodules-racines.webp' },
+  activite_rehabilitation: { label: 'Expertise « Réhabilitation écologique »', page: 'Expertise', defaut: '/images/real-versant-revegetalise.webp' },
+  activite_agriculture: { label: 'Expertise « Agriculture régénérative »', page: 'Expertise', defaut: '/images/essai-mais-pots.webp' },
+  activite_innovation: { label: 'Expertise « Innovation continue »', page: 'Expertise', defaut: '/images/essai-chambre-culture.webp' },
   og: { label: 'Image de partage (réseaux sociaux, aperçu de lien)', page: 'Global', defaut: '/images/hero.webp' },
 };
 

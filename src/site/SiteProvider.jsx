@@ -5,6 +5,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { ENTREPRISE, HORAIRES_SEMAINE } from '../data/infos';
 import { SERVICES, ACTIVITES, EXPERTISE, FORMATIONS, FAQ, BLOG, EQUIPE, PARTENAIRES, REALISATIONS, POURQUOI, PROCESSUS, CHIFFRES } from '../data/site';
+import { NB_REALISATIONS } from '../data/realisations';
 
 export const FONT_PRESETS = {
   bricolage: { display: 'Bricolage Grotesque', sans: 'Manrope', css: 'family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Manrope:wght@400;500;600;700' },
@@ -22,8 +23,8 @@ export const PALETTE_DEFAULT = {
 export const IMAGES_DEFAULT = {
   hero: '/images/hero.webp', sol_profil: '/images/sol-profil.webp', petit_pois: '/images/petit-pois.webp',
   logo: '/images/logo.webp', logo_rond: '/images/logo-rond.webp', contact: '/images/contact.webp',
-  activite_approche: '/images/labo-analyse.webp', activite_microorganismes: '/images/microscope.webp', activite_biofertilisation: '/images/racines.webp',
-  activite_rehabilitation: '/images/site-rehabilite.webp', activite_innovation: '/images/labo-recherche.webp', og: '/images/hero.webp',
+  activite_biofertilisation: '/images/nodules-racines.webp', activite_rehabilitation: '/images/real-versant-revegetalise.webp',
+  activite_agriculture: '/images/essai-mais-pots.webp', activite_innovation: '/images/essai-chambre-culture.webp', og: '/images/hero.webp',
 };
 
 export const SITE_DEFAULT = {
@@ -129,13 +130,13 @@ export function useSite() {
 }
 
 /**
- * Compteurs tirés du contenu du site lui-même : nombre de services, de formations, de partenaires et de réalisations
- * affichés. Toujours cohérents d'une page à l'autre, vérifiables par le visiteur, et à jour dès qu'une liste change.
+ * Compteurs tirés du contenu du site lui-même : nombre de services, de formations, de partenaires (et clients) et de
+ * réalisations détaillées sur la page « Nos réalisations ». Toujours cohérents d'une page à l'autre, vérifiables par le visiteur, et à jour dès qu'une liste change.
  */
 export function useFacts() {
   const { listes } = useContext(SiteContext);
   const n = (l) => (l || []).filter((x) => x.visible !== false).length;
-  return { services: n(listes.services), formations: n(listes.formations), partenaires: n(listes.partenaires), realisations: n(listes.realisations) };
+  return { services: n(listes.services), formations: n(listes.formations), partenaires: n(listes.partenaires), realisations: NB_REALISATIONS };
 }
 export const FACTS = [['partenaires', 'chiffres_partenaires'], ['services', 'perf_plantes'], ['formations', 'perf_formations'], ['realisations', 'fait_realisations']];
 

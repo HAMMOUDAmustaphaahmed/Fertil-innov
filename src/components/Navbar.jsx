@@ -2,7 +2,7 @@
 // au défilement pour ne pas masquer le contenu. Indicateur de lien actif glissant, ligne de progression,
 // menu mobile plein écran avec liens numérotés en cascade.
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, m, useScroll, useSpring } from 'framer-motion';
 import { ChevronDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useLang, LANG_LABEL, localePath } from '../i18n/LangProvider';
@@ -10,14 +10,18 @@ import { useSite, useImage } from '../site/SiteProvider';
 import { LANGS } from '../data/infos';
 import { openPois } from '../lib/pois';
 import { setScrollLocked } from '../hooks/useSmoothScroll';
+import { scrollToId } from '../hooks/useScrollToTop';
 
+// `hash` (facultatif) : lien vers une section d'une page
 const LINKS = [
-  { to: '/services', key: 'nav_services' },
-  { to: '/activites', key: 'nav_activites' },
+  { to: '/', key: 'nav_accueil', end: true },
+  { to: '/qui-sommes-nous', key: 'nav_qui' },
   { to: '/expertise', key: 'nav_expertise' },
+  { to: '/services', key: 'nav_services' },
+  { to: '/equipe', key: 'nav_equipe' },
+  { to: '/realisations', key: 'nav_realisations' },
   { to: '/formations', key: 'nav_formations' },
   { to: '/chiffres', key: 'nav_chiffres' },
-  { to: '/equipe', key: 'nav_equipe' },
   { to: '/blog', key: 'nav_blog' },
   { to: '/faq', key: 'nav_faq' },
 ];
@@ -105,7 +109,12 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  useEffect(() => { setOpen(false); }, [location.pathname]);
+  useEffect(() => { setOpen(false); }, [location.pathname, location.hash]);
+  const bare = (location.pathname.replace(/^\/(en|es)(?=\/|$)/, '') || '/').replace(/(.)\/$/, '$1');
+  const isOn = ({ to }) => (to === '/' ? bare === '/' : bare === to || bare.startsWith(`${to}/`));
+  const href = ({ to, hash }) => (hash ? `${p(to)}#${hash}` : p(to));
+  // Déjà sur la bonne adresse : le routeur ne bouge pas, on défile nous-mêmes (ancre ou haut de page)
+  const onNav = (l) => () => { setOpen(false); if (!isOn(l)) return; if (l.hash) scrollToId(l.hash); else window.scrollTo({ top: 0, behavior: 'smooth' }); };
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
@@ -122,27 +131,26 @@ export default function Navbar() {
         <a href="#main-content" className="pointer-events-auto sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-fi-dark">{lang === 'fr' ? 'Aller au contenu' : lang === 'en' ? 'Skip to content' : 'Ir al contenido'}</a>
         <div className={`px-2.5 sm:px-4 transition-[padding] duration-500 ${scrolled ? 'pt-1.5' : 'pt-2.5'}`}>
           <div className={`nav-glass pointer-events-auto mx-auto flex max-w-[86rem] items-center justify-between gap-3 rounded-full pl-4 pr-2 sm:pl-5 transition-[height,box-shadow] duration-500 ${scrolled && !open ? 'h-[3.25rem] is-scrolled' : 'h-[3.75rem]'} ${open ? 'is-scrolled' : ''}`}>
-            <Link to={p('/')} className="flex items-center shrink-0" aria-label={site.nom}>
+            <Link to={p('/')} onClick={onNav(LINKS[0])} className="flex items-center shrink-0" aria-label={site.nom}>
               <img {...img('logo')} alt={site.nom} width={150} height={52} className="h-9 sm:h-10 w-auto" />
             </Link>
 
             <nav className="hidden xl:flex items-center" aria-label="Navigation principale">
-              {LINKS.map(({ to, key }) => (
-                <NavLink key={to} to={p(to)} className={({ isActive }) => `group relative rounded-full px-3 py-2 text-[0.86rem] font-medium transition-colors ${isActive ? 'text-fi-dark' : 'text-fi-text/75 hover:text-fi-dark'}`}>
-                  {({ isActive }) => (
-                    <>
-                      {isActive && <m.span layoutId="nav-active" className="absolute inset-0 rounded-full bg-white shadow-[0_4px_18px_-8px_rgb(var(--fi-primary)/0.6)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
-                      <span className="relative">{t(key)}</span>
-                      {!isActive && <span aria-hidden className="absolute bottom-1 left-3 right-3 h-px origin-left scale-x-0 bg-fi-primary transition-transform duration-300 group-hover:scale-x-100" />}
-                    </>
-                  )}
-                </NavLink>
-              ))}
+              {LINKS.map((l) => {
+                const isActive = isOn(l);
+                return (
+                  <Link key={l.key} to={href(l)} onClick={onNav(l)} aria-current={isActive ? 'page' : undefined} className={`group relative whitespace-nowrap rounded-full px-2.5 py-2 text-[0.8rem] min-[1500px]:px-3 min-[1500px]:text-[0.86rem] font-medium transition-colors ${isActive ? 'text-fi-dark' : 'text-fi-text/75 hover:text-fi-dark'}`}>
+                    {isActive && <m.span layoutId="nav-active" className="absolute inset-0 rounded-full bg-white shadow-[0_4px_18px_-8px_rgb(var(--fi-primary)/0.6)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+                    <span className="relative">{t(l.key)}</span>
+                    {!isActive && <span aria-hidden className="absolute bottom-1 left-2.5 right-2.5 h-px origin-left scale-x-0 bg-fi-primary transition-transform duration-300 group-hover:scale-x-100" />}
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="flex items-center gap-1.5">
               <LangSwitch />
-              <Link to={p('/contact')} aria-label={t('nav_bouton')} className="fx-magnetic group hidden md:inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-fi-dark pl-5 pr-1.5 py-1.5 text-sm font-semibold text-white shadow-leaf transition-colors hover:bg-fi-primary">
+              <Link to={p('/contact')} aria-label={t('nav_bouton')} className="group hidden md:inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-fi-dark pl-4 pr-1.5 py-1.5 text-[0.82rem] min-[1500px]:pl-5 min-[1500px]:text-sm font-semibold text-white shadow-leaf transition-colors hover:bg-fi-primary">
                 {/* Les deux libellés alternent toutes les 3 s (glissement vertical) ; la largeur reste celle du plus long */}
                 <span aria-hidden className="relative inline-grid overflow-hidden">
                   {[t('nav_bouton'), t('nav_bouton_2')].map((label, i) => (
@@ -168,13 +176,13 @@ export default function Navbar() {
             </svg>
             <m.ul className="wrap relative flex flex-col" initial="hide" animate="show" exit="hide"
               variants={{ show: { transition: { staggerChildren: 0.045, delayChildren: 0.25 } }, hide: { transition: { staggerChildren: 0.02, staggerDirection: -1 } } }}>
-              {[{ to: '/', key: 'nav_accueil', end: true }, ...LINKS].map(({ to, key, end }, i) => (
-                <m.li key={to} variants={{ hide: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }} className="border-b border-fi-dark/10">
-                  <NavLink to={p(to)} end={end} className={({ isActive }) => `group flex items-baseline gap-4 py-3.5 font-display text-[1.9rem] leading-none tracking-tight transition-colors ${isActive ? 'text-fi-primary' : 'text-fi-dark'}`}>
+              {LINKS.map((l, i) => (
+                <m.li key={l.key} variants={{ hide: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }} className="border-b border-fi-dark/10">
+                  <Link to={href(l)} onClick={onNav(l)} aria-current={isOn(l) ? 'page' : undefined} className={`group flex items-baseline gap-4 py-3 font-display text-[1.7rem] leading-none tracking-tight transition-colors ${isOn(l) ? 'text-fi-primary' : 'text-fi-dark'}`}>
                     <span className="w-7 text-xs font-sans font-semibold tabular-nums text-fi-primary/60">{String(i).padStart(2, '0')}</span>
-                    {t(key)}
+                    {t(l.key)}
                     <ArrowRight size={20} aria-hidden className="ml-auto self-center opacity-30 transition-transform group-active:translate-x-1" />
-                  </NavLink>
+                  </Link>
                 </m.li>
               ))}
               <m.li variants={{ hide: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }} className="mt-8 grid gap-3 sm:grid-cols-2">

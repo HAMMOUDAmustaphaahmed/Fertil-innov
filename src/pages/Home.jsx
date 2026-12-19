@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Check, MapPin } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import Icon, { SERVICE_ICON } from '../components/Icons';
-import DepthRail from '../components/DepthRail';
 import Hero from '../components/HeroMicroscope';
 import MicroCanvas from '../components/MicroCanvas';
 import { SectionHeader, Counter, PartnersMarquee } from '../components/ui';
@@ -52,7 +51,7 @@ function Petri({ seed = 1, icon, dark = false, className = '' }) {
 // Services : cartes « boîtes de Petri » empilées. Chaque carte colle sous l'en-tête ; la suivante
 // la recouvre pendant qu'elle recule en 3D. Même effet sur mobile (sticky + scrub).
 // ---------------------------------------------------------------------------
-const CARD_TONES = ['bg-white', 'bg-fi-mint', 'bg-[#f3ead9]', 'bg-[#e4f1d6]', 'bg-white'];
+const CARD_TONES = ['bg-white', 'bg-fi-mint', 'bg-[#f3ead9]', 'bg-[#e4f1d6]'];
 
 function Services() {
   const { t, p, L } = useLang();
@@ -83,7 +82,7 @@ function Services() {
 
   const all = [...services.map((s, i) => ({ ...s, kind: 'service', i })), { id: 'formations', kind: 'formations', i: services.length }];
   return (
-    <section ref={ref} id="services" data-horizon="rhizo" className="section relative">
+    <section ref={ref} id="services" className="section relative">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeader kicker={t('services_kicker')} title={t('services_titre')} text={t('services_texte')} />
@@ -126,70 +125,36 @@ function Services() {
 }
 
 // ---------------------------------------------------------------------------
-// Processus : une carotte de prélèvement se remplit, horizon par horizon, au fil des 4 étapes.
-// Verticale et collante sur grand écran, horizontale et collante sous l'en-tête sur mobile.
+// Processus : quatre étapes numérotées (01 → 04), titre sur une ligne, textes justifiés. Aucune animation liée au
+// défilement : les cartes ne changent plus de couleur quand on les dépasse.
 // ---------------------------------------------------------------------------
-const CORE = [
-  'linear-gradient(180deg, #3b2716, #24170c)',
-  'linear-gradient(180deg, rgb(var(--fi-soil)), #4a3119)',
-  'linear-gradient(180deg, rgb(var(--fi-loam)), #8a6440)',
-  'linear-gradient(180deg, #a39a8b, #7d7468)',
-];
-
-function SampleCore({ steps, vertical = false }) {
-  return (
-    <div className={`flex gap-1 rounded-2xl border border-fi-dark/10 bg-white/85 p-1.5 shadow-soft backdrop-blur ${vertical ? 'h-[22rem] w-24 flex-col' : ''}`}>
-      {steps.map((s, i) => (
-        <div key={s.id} className={`relative flex-1 overflow-hidden rounded-xl bg-fi-light/40 ${vertical ? '' : 'h-9'}`}>
-          <div data-i={i} className={`core-seg absolute inset-0 ${vertical ? 'is-v' : ''}`} style={{ background: CORE[i % CORE.length] }} />
-          <span className="absolute inset-0 flex items-center justify-center font-display text-xs font-semibold text-white mix-blend-difference tabular-nums">{pad(i + 1)}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function Process() {
   const { t, L, p } = useLang();
   const { processus } = useSite();
   const ref = useRef(null);
   useReveal([], ref);
-  useGSAP(() => {
-    const steps = gsap.utils.toArray(ref.current.querySelectorAll('.step'));
-    if (prefersReducedMotion()) return;
-    steps.forEach((el, i) => {
-      gsap.fromTo(ref.current.querySelectorAll(`.core-seg[data-i="${i}"]`), { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 55%', scrub: true } });
-      ScrollTrigger.create({ trigger: el, start: 'top 60%', end: 'bottom 60%', toggleClass: { targets: el, className: 'is-active' } });
-    });
-  }, { scope: ref });
-
   return (
-    <section ref={ref} data-horizon="a" className="section bg-fi-mint/50 horizons">
-      <div className="wrap grid gap-10 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-          <SectionHeader kicker={t('pourquoi_kicker')} title={t('processus_titre')} text={t('processus_texte')} />
-          {/* Carotte de prélèvement (grand écran : verticale) */}
-          <div className="mt-8 hidden lg:block" aria-hidden><SampleCore steps={processus} vertical /></div>
-          <div className="mt-8 hidden lg:flex flex-wrap gap-3">
-            <Link to={p('/services')} className="btn-primary">{t('pourquoi_bouton_1')}</Link>
-            <Link to={p('/contact')} state={{ subject: 'devis' }} className="btn-ghost">{t('pourquoi_bouton_2')}</Link>
-          </div>
-        </div>
-        <ol className="lg:col-span-7 space-y-5">
-          {/* Carotte de prélèvement (mobile : horizontale, collée sous l'en-tête pendant les étapes) */}
-          <li className="sticky top-[calc(var(--header-h)+0.5rem)] z-10 lg:hidden" aria-hidden><SampleCore steps={processus} /></li>
+    <section ref={ref} className="section bg-fi-mint/50 horizons">
+      <div className="wrap">
+        <p className="reveal kicker">{t('processus_kicker')}</p>
+        <h2 className="reveal mt-2 text-display-md lg:whitespace-nowrap">{t('processus_titre')}</h2>
+        <p className="reveal mt-4 max-w-2xl text-[1.05rem] leading-relaxed text-fi-text/75">{t('processus_texte')}</p>
+        <ol className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {processus.map((s, i) => (
-            <li key={s.id} className="step reveal group relative overflow-hidden rounded-[1.75rem] border border-fi-light/80 bg-white p-6 md:p-8 transition-[box-shadow,border-color] duration-500 [&.is-active]:border-fi-primary/40 [&.is-active]:shadow-leaf">
-              <span aria-hidden className="pointer-events-none absolute -right-2 -top-6 font-display text-[7rem] font-bold leading-none text-fi-mint transition-colors duration-500 group-[.is-active]:text-fi-light">{pad(i + 1)}</span>
-              <div className="relative flex items-center gap-4"><Icon emoji={s.emoji} tile="light" className="h-14 w-14" size="h-8 w-8" /><h3 className="text-display-sm">{L(s.titre)}</h3></div>
-              <p className="relative mt-3 max-w-lg text-fi-text/75 leading-relaxed">{L(s.texte)}</p>
+            <li key={s.id} className="reveal flex flex-col rounded-[1.75rem] border border-fi-light/80 bg-white p-6 md:p-7">
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-display text-6xl font-bold leading-none text-fi-primary tabular-nums">{pad(i + 1)}</span>
+                <Icon emoji={s.emoji} tile="light" className="h-14 w-14" size="h-8 w-8" />
+              </div>
+              <h3 className="mt-6 text-display-sm">{L(s.titre)}</h3>
+              <p className="mt-3 text-justify leading-relaxed text-fi-text/75">{L(s.texte)}</p>
             </li>
           ))}
-          <li className="reveal flex flex-wrap items-center gap-3 pt-2 lg:hidden">
-            <Link to={p('/services')} className="btn-primary">{t('pourquoi_bouton_1')}</Link>
-            <Link to={p('/contact')} state={{ subject: 'devis' }} className="btn-ghost">{t('pourquoi_bouton_2')}</Link>
-          </li>
         </ol>
+        <div className="reveal mt-10 flex flex-wrap gap-3">
+          <Link to={p('/services')} className="btn-primary">{t('pourquoi_bouton_1')}</Link>
+          <Link to={p('/contact')} state={{ subject: 'devis' }} className="btn-ghost">{t('pourquoi_bouton_2')}</Link>
+        </div>
       </div>
     </section>
   );
@@ -205,9 +170,6 @@ function Process() {
 const CORE_DELAY = 6000;
 // Spores qui s'élèvent sur la photo ouverte : [position %, retard s, taille]
 const SPORES = [[12, 0, 4], [26, 1.4, 3], [41, 0.6, 5], [58, 2.1, 3], [69, 0.9, 4], [83, 1.7, 3], [92, 0.3, 5]];
-// Coordonnées (approximatives) des villes des réalisations, pour l'étiquette d'échantillon
-const GPS = { montpellier: '43.61° N · 3.88° E', 'béziers': '43.34° N · 3.22° E', toulouse: '43.60° N · 1.44° E', 'nîmes': '43.84° N · 4.36° E', perpignan: '42.70° N · 2.90° E' };
-const gpsOf = (lieu = '') => GPS[lieu.split(',')[0].trim().toLowerCase()] || '';
 // Pointeur → variables CSS : origine du cercle de couleur, réticule, parallaxe
 const aimAt = (el, cx, cy) => {
   const r = el.getBoundingClientRect();
@@ -216,7 +178,8 @@ const aimAt = (el, cx, cy) => {
   el.style.setProperty('--dx', (x - 0.5).toFixed(3)); el.style.setProperty('--dy', (y - 0.5).toFixed(3));
 };
 function Realisations() {
-  const { t, L } = useLang();
+  const { t, L, p } = useLang();
+  const navigate = useNavigate();
   const { listes } = useSite();
   const facts = useFacts();
   const list = vis(listes.realisations);
@@ -240,6 +203,8 @@ function Realisations() {
     return () => clearTimeout(id);
   }, [auto, active, list.length]);
   const open = (i) => { setActive(i); setPaused(true); };
+  // Panneau déjà ouvert : le clic mène à la famille correspondante de la page « Nos réalisations »
+  const click = (i) => { if (i === active) navigate(`${p('/realisations')}#${list[i].id}`); else open(i); };
   const hover = (i) => { if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) open(i); };
 
   const counters = [
@@ -248,16 +213,19 @@ function Realisations() {
   ];
 
   return (
-    <section ref={ref} id="realisations" data-horizon="b" className="relative overflow-hidden bg-fi-deep py-20 md:py-28 text-white">
+    <section ref={ref} id="realisations" className="relative overflow-hidden bg-fi-deep py-20 md:py-28 text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50"><div className="grain h-full" /></div>
       <div className="wrap relative">
-        <SectionHeader dark kicker={t('realisations_kicker')} title={t('realisations_titre')} text={t('realisations_texte')} />
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHeader dark kicker={t('realisations_kicker')} title={t('realisations_titre')} text={t('realisations_texte')} />
+          <Link to={p('/realisations')} className="reveal btn-accent">{t('realisations_lien')} <ArrowRight size={16} aria-hidden /></Link>
+        </div>
         <div className="reveal mt-10 flex flex-col gap-3 md:mt-14 md:h-[34rem] md:flex-row">
           {list.map((r, i) => {
             const on = i === active;
             return (
-              <button key={r.id} type="button" aria-expanded={on} onClick={() => open(i)} onMouseEnter={(e) => { aimAt(e.currentTarget, e.clientX, e.clientY); hover(i); }} onPointerMove={(e) => aimMove({ el: e.currentTarget, x: e.clientX, y: e.clientY })} onFocus={() => open(i)}
-                className={`core relative overflow-hidden rounded-[1.75rem] text-left ring-1 ring-white/10 outline-none transition-all duration-700 ease-[cubic-bezier(.7,0,.2,1)] focus-visible:ring-2 focus-visible:ring-fi-accent ${on ? 'h-[25rem] md:h-auto md:flex-[5]' : 'h-[4.5rem] md:h-auto md:flex-[1]'}`}>
+              <button key={r.id} type="button" aria-expanded={on} onClick={() => click(i)} onMouseEnter={(e) => { aimAt(e.currentTarget, e.clientX, e.clientY); hover(i); }} onPointerMove={(e) => aimMove({ el: e.currentTarget, x: e.clientX, y: e.clientY })} onFocus={() => open(i)}
+                className={`core relative overflow-hidden rounded-[1.75rem] text-left ring-1 ring-white/10 outline-none transition-all duration-700 ease-[cubic-bezier(.7,0,.2,1)] focus-visible:ring-2 focus-visible:ring-fi-accent ${on ? 'h-[27rem] md:h-auto md:flex-[5]' : 'h-[4.5rem] md:h-auto md:flex-[1]'}`}>
                 {/* Fond : la photo en bichromie verte (panneau fermé) */}
                 <span aria-hidden className="core-duo absolute inset-0">
                   <img src={imgSrc(r.image)} alt="" width={800} height={600} loading="lazy" decoding="async" data-fx-off className="h-full w-full object-cover" />
@@ -287,7 +255,7 @@ function Realisations() {
                   <span className="core-corner bottom-[calc(14%+1rem)] left-4 border-b-2 border-l-2" /><span className="core-corner bottom-[calc(14%+1rem)] right-4 border-b-2 border-r-2" />
                   <span className="core-cross" />
                   <span className="absolute right-5 top-5 flex items-center gap-3 rounded-xl border border-white/20 bg-black/30 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/85 backdrop-blur-md">
-                    <span className="flex flex-col leading-tight"><span className="text-fi-accent">{t('real_echantillon')} FI-{pad(i + 1)}</span>{gpsOf(r.lieu) && <span className="mt-0.5 font-medium normal-case tracking-normal text-white/70">{gpsOf(r.lieu)}</span>}</span>
+                    <span className="flex flex-col leading-tight"><span className="text-fi-accent">{t('real_echantillon')} FI-{pad(i + 1)}</span></span>
                     <span className="core-barcode h-6 w-10" />
                   </span>
                 </span>
@@ -307,7 +275,8 @@ function Realisations() {
                     <span className="rounded-full border border-fi-accent/40 bg-fi-accent/15 px-3 py-1 text-fi-accent backdrop-blur">{L(r.categorie)}</span>
                   </span>
                   <span className="mt-3 block font-display text-display-sm md:text-display-md text-white">{L(r.titre)}</span>
-                  <span className="mt-2 flex items-center gap-1.5 text-sm text-white/75"><MapPin size={15} className="text-fi-accent" aria-hidden />{r.lieu}</span>
+                  <span className="mt-3 block space-y-1.5 text-sm text-white/85">{(r.points || []).map((pt, k) => <span key={k} className="flex gap-2"><span aria-hidden className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-fi-accent" />{L(pt)}</span>)}</span>
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-fi-accent">{t('realisations_lien')} <ArrowUpRight size={16} aria-hidden /></span>
                   {on && auto && <span aria-hidden className="mt-5 block h-0.5 w-full overflow-hidden rounded-full bg-white/15"><span key={active} className="core-progress block h-full bg-fi-accent" style={{ animationDuration: `${CORE_DELAY}ms` }} /></span>}
                 </span>
               </button>
@@ -330,132 +299,67 @@ function Realisations() {
 }
 
 // ---------------------------------------------------------------------------
-// Pourquoi nous : trois cartes empilées au centre qui s'éventaillent à l'arrivée (toutes tailles).
+// Référence de terrain : la phytostabilisation des haldes des Avinières. Frise des phases (2018 → 2026),
+// indicateurs suivis, photo du site. Lien vers la réalisation détaillée.
 // ---------------------------------------------------------------------------
-function Pourquoi() {
-  const { t, L } = useLang();
-  const { listes } = useSite();
-  const list = vis(listes.pourquoi);
-  const ref = useRef(null);
-  useGSAP(() => {
-    const cards = gsap.utils.toArray(ref.current.querySelectorAll('.fan-card'));
-    if (!cards.length || prefersReducedMotion()) return undefined;
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 768px)', () => {
-      // Grand écran : partent du centre, empilées, puis prennent leur place
-      cards.forEach((c, i) => {
-        const shift = (1 - i) * 100; // la carte 0 vient de la droite, la 2 de la gauche
-        gsap.fromTo(c, { xPercent: shift, rotationZ: (i - 1) * -10, y: 60, rotationX: 20, transformPerspective: 1200 }, { xPercent: 0, rotationZ: 0, y: 0, rotationX: 0, ease: 'power2.out', scrollTrigger: { trigger: ref.current.querySelector('.fan'), start: 'top 85%', end: 'top 30%', scrub: 0.8 } });
-      });
-    });
-    mm.add('(max-width: 767px)', () => {
-      // Mobile : chaque carte arrive de côté, alternativement, en pivotant
-      cards.forEach((c, i) => {
-        gsap.fromTo(c, { xPercent: i % 2 ? 35 : -35, rotationZ: i % 2 ? 8 : -8, rotationY: i % 2 ? -25 : 25, transformPerspective: 1000, opacity: 0.3 }, { xPercent: 0, rotationZ: 0, rotationY: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: c, start: 'top 95%', end: 'top 55%', scrub: 0.8 } });
-      });
-    });
-    return () => mm.revert();
-  }, { scope: ref, dependencies: [list.length] });
-
-  return (
-    <section ref={ref} className="section overflow-hidden">
-      <div className="wrap">
-        <SectionHeader align="center" kicker={t('pourquoi_kicker')} title={t('pourquoi_titre')} text={t('pourquoi_texte')} />
-        <div className="fan mt-14 grid gap-5 md:grid-cols-3">
-          {list.map((x, i) => (
-            <article key={x.id} className={`fan-card relative flex flex-col rounded-[1.75rem] border p-7 md:p-8 ${i === 1 ? 'bg-fi-deep text-white border-white/10 md:-mt-6 md:mb-6' : 'bg-white border-fi-light/80'}`}>
-              <Icon emoji={x.emoji} tile={i === 1 ? 'dark' : 'light'} className="h-16 w-16" size="h-9 w-9" />
-              <h3 className={`mt-6 text-display-sm ${i === 1 ? '!text-white' : ''}`}>{L(x.titre)}</h3>
-              <p className={`mt-3 leading-relaxed ${i === 1 ? 'text-white/75' : 'text-fi-text/75'}`}>{L(x.texte)}</p>
-              <ul className={`mt-6 space-y-2.5 border-t pt-5 ${i === 1 ? 'border-white/10' : 'border-fi-light'}`}>
-                {x.points.map((pt, k) => <li key={k} className="flex gap-2.5 text-sm"><Check size={16} className={`mt-0.5 shrink-0 ${i === 1 ? 'text-fi-accent' : 'text-fi-primary'}`} aria-hidden />{L(pt)}</li>)}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Performance : « preuves à l'appui » — une référence de terrain vérifiable (frise des étapes), les indicateurs
-// suivis sur chaque projet, et le déroulé d'un projet en quatre étapes (tiges qui poussent, une feuille au sommet).
-// Aucun chiffre d'activité non vérifié : les compteurs sont tirés du contenu du site (useFacts).
-// ---------------------------------------------------------------------------
+const REF_DEBUT = 2018; const REF_FIN = 2026;
 function Performance() {
-  const { t, L } = useLang();
-  const { processus } = useSite();
-  const facts = useFacts();
+  const { t, p } = useLang();
   const ref = useRef(null);
   useReveal([], ref);
   useGSAP(() => {
     const q = gsap.utils.selector(ref);
-    if (prefersReducedMotion()) { gsap.set(q('[data-bar]'), { width: (i, el) => el.dataset.bar }); return; }
-    q('[data-bar]').forEach((b) => gsap.fromTo(b, { width: '0%' }, { width: b.dataset.bar, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: b, start: 'top 92%', once: true } }));
-    gsap.from(q('.stem'), { scaleY: 0, duration: 1.4, ease: 'power3.out', stagger: 0.12, transformOrigin: '50% 100%', scrollTrigger: { trigger: q('.stems')[0], start: 'top 85%', once: true } });
-    gsap.from(q('.stem-leaf'), { scale: 0, rotate: -40, duration: 0.7, ease: 'back.out(3)', stagger: 0.12, delay: 0.9, scrollTrigger: { trigger: q('.stems')[0], start: 'top 85%', once: true } });
+    if (prefersReducedMotion()) return;
+    q('[data-bar]').forEach((b) => gsap.fromTo(b, { width: '0%' }, { width: b.dataset.bar, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: b, start: 'top 94%', once: true } }));
   }, { scope: ref });
-  // Frise de la référence : position et largeur de chaque phase sur 2019 → 2022 (4 ans)
-  const phases = [{ l: t('perf_ref_1'), d: '2019 – 2021', from: 0, w: 75 }, { l: t('perf_ref_2'), d: '2022', from: 75, w: 25 }];
+  // Position et largeur de chaque phase sur la frise (années entières, bornes incluses)
+  const span = REF_FIN - REF_DEBUT + 1;
+  const phases = [
+    { l: t('perf_ref_0'), a: 2018, b: 2018 }, { l: t('perf_ref_1'), a: 2019, b: 2021 },
+    { l: t('perf_ref_2'), a: 2022, b: 2022 }, { l: t('perf_ref_3'), a: 2022, b: 2026 },
+  ].map((o) => ({ ...o, d: o.a === o.b ? `${o.a}` : `${o.a} – ${o.b}`, from: ((o.a - REF_DEBUT) / span) * 100, w: ((o.b - o.a + 1) / span) * 100 }));
 
   return (
     <section ref={ref} className="section">
       <div className="wrap">
-        <SectionHeader kicker={t('perf_kicker')} title={t('perf_titre')} />
-        <div className="reveal relative mt-12 overflow-hidden rounded-[2rem] bg-fi-deep p-6 text-white md:p-10">
+        <p className="reveal kicker">{t('perf_kicker')}</p>
+        <h2 className="reveal mt-2 max-w-4xl text-display-md">{t('perf_titre')}</h2>
+        <div className="reveal relative mt-12 overflow-hidden rounded-[2rem] bg-fi-deep text-white">
           <div aria-hidden className="pointer-events-none absolute inset-0"><div className="grain h-full" /></div>
-          <div className="relative grid gap-10 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-white/10">
-            {/* Référence terrain */}
-            <div className="lg:pr-10">
+          <div className="relative grid lg:grid-cols-3">
+            {/* Le projet : phases et méthode */}
+            <div className="p-6 md:p-10">
               <p className="kicker !text-fi-accent flex items-center gap-2"><Icon name="target" size="h-5 w-5" /> {t('perf_objectifs')}</p>
-              <p className="mt-5 font-display text-3xl font-semibold leading-tight">{t('perf_ref_titre')}</p>
+              <p className="mt-5 font-display text-2xl font-semibold leading-tight">{t('perf_ref_titre')}</p>
               <p className="mt-1 text-sm text-white/65">{t('perf_ref_lieu')}</p>
               <div className="mt-6 space-y-4">
                 {phases.map((o) => (
                   <div key={o.l}>
-                    <div className="flex justify-between gap-3 text-sm"><span className="text-white/80">{o.l}</span><span className="shrink-0 tabular-nums text-white/60">{o.d}</span></div>
+                    <div className="flex justify-between gap-3 text-sm"><span className="text-white/85">{o.l}</span><span className="shrink-0 tabular-nums text-white/60">{o.d}</span></div>
                     <div className="mt-1.5 h-2 rounded-full bg-white/10 overflow-hidden"><div data-bar={`${o.w}%`} className="h-full rounded-full bg-gradient-to-r from-fi-secondary to-fi-accent" style={{ marginLeft: `${o.from}%`, width: `${o.w}%` }} /></div>
                   </div>
                 ))}
               </div>
-              <p className="mt-5 text-sm leading-relaxed text-white/70">{t('perf_ref_methode')}</p>
+              <p className="mt-5 text-sm leading-relaxed text-white/75">{t('perf_ref_methode')}</p>
             </div>
-            {/* Indicateurs suivis */}
-            <div className="lg:px-10">
+            {/* Indicateurs suivis sur le site */}
+            <div className="border-t border-white/10 p-6 md:p-10 lg:border-l lg:border-t-0">
               <p className="kicker !text-fi-accent flex items-center gap-2"><Icon name="globe" size="h-5 w-5" /> {t('perf_carbone')}</p>
-              {/* Ce que nous mesurons sur chaque projet : aucun tonnage ni pourcentage annoncé (résultats propres à chaque site). */}
-              <ul className="mt-5 space-y-3.5">
-                {[['chiffres_rendement', 'chiffres_rendement_note'], ['chiffres_eau', 'chiffres_eau_note'], ['chiffres_biodiv', 'chiffres_biodiv_note'], ['chiffres_co2', 'chiffres_co2_note']].map(([k, n]) => (
-                  <li key={k} className="flex gap-3">
+              <ul className="mt-5 space-y-4">
+                {[1, 2, 3, 4].map((n) => (
+                  <li key={n} className="flex gap-3">
                     <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fi-accent" />
-                    <div><p className="font-display text-lg font-semibold leading-tight">{t(k)}</p><p className="text-sm text-white/60">{t(n)}</p></div>
+                    <div><p className="font-display text-lg font-semibold leading-tight">{t(`perf_ind_${n}`)}</p><p className="mt-0.5 text-sm text-white/65">{t(`perf_ind_${n}_note`)}</p></div>
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
-                {[{ v: facts.formations, l: t('perf_formations') }, { v: facts.partenaires, l: t('perf_partenaires') }, { v: facts.services, l: t('perf_plantes') }].map((o) => (
-                  <div key={o.l}><p className="font-display text-2xl font-semibold"><Counter value={o.v} /></p><p className="text-[11px] leading-tight text-white/55">{o.l}</p></div>
-                ))}
-              </div>
             </div>
-            {/* Un projet, quatre étapes : tiges */}
-            <div className="lg:pl-10">
-              <p className="kicker !text-fi-accent flex items-center gap-2"><Icon name="growth" size="h-5 w-5" /> {t('perf_progression')}</p>
-              <ol className="stems mt-5 flex h-48 items-end justify-between gap-3 border-b border-white/15 pb-0">
-                {processus.map((s, i) => (
-                  <li key={s.id} className="flex h-full flex-1 flex-col items-center justify-end">
-                    <span className="mb-1 text-xs font-semibold tabular-nums text-white/80">{pad(i + 1)}</span>
-                    <div className="relative flex w-full justify-center" style={{ height: `${Math.round(((i + 1) / processus.length) * 82)}%` }}>
-                      <svg className="stem-leaf absolute -top-3 left-1/2 h-5 w-8" viewBox="0 0 32 20" aria-hidden style={{ transformOrigin: '30% 100%' }}><path d="M16 18 C 10 8, 4 6, 0 6 C 4 14, 10 18, 16 18 Z M16 18 C 22 8, 28 4, 32 4 C 28 12, 22 18, 16 18 Z" fill="rgb(var(--fi-accent))" /></svg>
-                      <span className="stem block h-full w-[3px] rounded-full bg-gradient-to-t from-fi-loam to-fi-accent" />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <ol className="mt-2 flex justify-between gap-3 text-[11px] leading-tight text-white/60">{processus.map((s) => <li key={s.id} className="flex-1 text-center">{L(s.titre)}</li>)}</ol>
-              <p className="mt-5 text-sm text-white/60"><strong className="font-display text-2xl text-white">JEI</strong> {t('perf_annees')}</p>
-            </div>
+            {/* Photo du site + lien vers la réalisation */}
+            <Link to={`${p('/realisations')}#avinieres`} className="group relative block min-h-[18rem] overflow-hidden lg:min-h-0">
+              <img src={imgSrc('real-avinieres-apres')} alt={t('perf_ref_titre')} width={800} height={600} loading="lazy" decoding="async" data-fx-off className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+              <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <span className="absolute inset-x-5 bottom-5 inline-flex items-center gap-2 text-sm font-semibold text-white">{t('perf_ref_lien')} <ArrowUpRight size={16} aria-hidden /></span>
+            </Link>
           </div>
         </div>
       </div>
@@ -464,20 +368,18 @@ function Performance() {
 }
 
 // ---------------------------------------------------------------------------
-// Partenaires : bandeau posé sur un plan incliné qui se redresse à l'arrivée.
+// Partenaires, puis « Ils nous font confiance » : deux bandeaux distincts, logos en couleur.
 // ---------------------------------------------------------------------------
 function Partenaires() {
   const { t } = useLang();
   const ref = useRef(null);
   useReveal([], ref);
-  useGSAP(() => {
-    if (prefersReducedMotion()) return;
-    gsap.fromTo(ref.current.querySelector('.plane'), { rotationX: 32, rotationZ: -5, scale: 0.92, transformPerspective: 1100 }, { rotationX: 0, rotationZ: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'center 55%', scrub: 0.8 } });
-  }, { scope: ref });
   return (
     <section ref={ref} className="section !pb-16 overflow-hidden">
       <div className="wrap"><SectionHeader align="center" kicker={t('partenaires_kicker')} title={t('partenaires_titre')} /></div>
-      <div className="plane mt-10 [transform-style:preserve-3d]"><PartnersMarquee /></div>
+      <div className="mt-10"><PartnersMarquee groupe="partenaire" /></div>
+      <div className="wrap mt-20"><SectionHeader align="center" kicker={t('clients_kicker')} title={t('clients_titre')} /></div>
+      <div className="mt-10"><PartnersMarquee groupe="client" reverse /></div>
     </section>
   );
 }
@@ -516,7 +418,7 @@ function PoisSection() {
     return undefined;
   }, { scope: ref });
   return (
-    <section ref={ref} data-horizon="roche" className="section relative bg-fi-deep text-white overflow-hidden">
+    <section ref={ref} className="section relative bg-fi-deep text-white overflow-hidden">
       <div aria-hidden className="absolute inset-0 opacity-80"><MicroCanvas api={micro} /></div>
       <div aria-hidden className="pointer-events-none absolute inset-0"><div className="grain h-full" /></div>
       <div className="wrap relative grid gap-10 md:grid-cols-12 md:items-center">
@@ -596,12 +498,10 @@ export default function Home() {
   return (
     <div ref={scope}>
       <SEO title={t('seo_titre_accueil')} description={t('seo_accueil')} path="/" jsonLd={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.slice(0, 6).map((f) => ({ '@type': 'Question', name: L(f.question), acceptedAnswer: { '@type': 'Answer', text: L(f.reponse) } })) }]} />
-      <DepthRail scope={scope} />
       <Hero />
       <Services />
       <Process />
       <Realisations />
-      <Pourquoi />
       <Performance />
       <Partenaires />
       <PoisSection />

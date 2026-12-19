@@ -12,7 +12,7 @@ import { parisNow, LANGS } from '../../src/data/infos.js';
 
 const KEEP = 10 * 365 * 24 * 3600; // « fenêtre » de dix ans : les compteurs journaliers ne sont jamais remis à zéro
 // Pages du site (mêmes chemins que le pré-rendu) ; toute autre adresse est comptée comme « autre ».
-export const PAGES = ['/', '/services', '/activites', '/expertise', '/formations', '/chiffres', '/blog', '/equipe', '/faq', '/contact', '/mentions-legales'];
+export const PAGES = ['/', '/qui-sommes-nous', '/services', '/expertise', '/realisations', '/formations', '/chiffres', '/blog', '/equipe', '/faq', '/contact', '/mentions-legales'];
 
 // Provenance → libellé. Tout site non listé est regroupé sous « autre site ».
 const SOURCES = [

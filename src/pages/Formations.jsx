@@ -45,7 +45,6 @@ export default function Formations() {
                   <p className="mt-3 leading-relaxed text-fi-text/80">{L(f.texte)}</p>
                   <ul className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
                     <li className="rounded-full bg-fi-mint px-3 py-1.5 text-fi-dark">{f.duree} {t('jours')}</li>
-                    {f.tags.map((tag, i) => <li key={i} className="rounded-full bg-fi-mint px-3 py-1.5 text-fi-dark">{L(tag)}</li>)}
                   </ul>
                 </div>
                 <div className="md:col-span-4 md:text-right">

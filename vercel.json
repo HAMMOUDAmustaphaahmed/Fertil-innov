@@ -98,13 +98,23 @@
       "permanent": true
     },
     {
+      "source": "/activites",
+      "destination": "/expertise",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|es)/activites",
+      "destination": "/:lang/expertise",
+      "permanent": true
+    },
+    {
       "source": "/sols",
-      "destination": "/faq#guide",
+      "destination": "/faq",
       "permanent": true
     },
     {
       "source": "/:lang(en|es)/sols",
-      "destination": "/:lang/faq#guide",
+      "destination": "/:lang/faq",
       "permanent": true
     }
   ]

@@ -115,7 +115,7 @@
 /* Hero « microscope » : scène collante de plusieurs écrans quand JS + animations sont actifs,
    sinon un simple hero d'un écran (chapitres et vue micro masqués). */
 .hero-scene { height: 100svh; }
-.hero-micro, .hero-chapter, .hero-hud { display: none; }
+.hero-micro, .hero-chapter { display: none; }
 .js .hero-scene { height: 340svh; }
 .hero-scene { min-height: 100svh; }
 /* Plongée : on zoome sur un point du sol du champ (sous la motte, au pied des sillons), où s'ouvre l'oculaire */
@@ -128,7 +128,6 @@
   .js .hero-micro { clip-path: circle(var(--eye) at var(--orb-x, 72%) var(--dive-y)); }
 }
 .js .hero-chapter { display: flex; opacity: 0; }
-.js .hero-hud { display: block; opacity: 0; }
 
 /* Anneau de lentille de la transition macro → micro : centré sur le point de plongée ; diamètre = --eye-d × --k (--k animé par GSAP) */
 .eye-ring { visibility: hidden; left: var(--orb-x, 50%); top: var(--dive-y); width: calc(var(--eye-d, 0px) * var(--k, 0)); height: calc(var(--eye-d, 0px) * var(--k, 0)); translate: -50% -50%;
@@ -212,6 +211,23 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 30px -22px rgb(var(--fi-deep) / 0.5);
 }
 .nav-glass.is-scrolled { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 50px -20px rgb(var(--fi-deep) / 0.45); }
+
+/* En-têtes des pages intérieures et encarts sombres : vert vivant (dégradé qui glisse lentement) à la place de
+   l'aplat vert très foncé. Trois halos (lime, émeraude, doré) dérivent par-dessus ; animations en transform
+   uniquement, suspendues hors écran ([data-offscreen]) et coupées si l'utilisateur réduit les animations. */
+.hero-page, .deep-live {
+  background: linear-gradient(125deg, #0b3a20 0%, #125230 26%, #1c7038 52%, #2f8f47 76%, #177044 100%);
+  background-size: 220% 220%; animation: live-green 18s ease-in-out infinite alternate;
+}
+@keyframes live-green { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
+.ph-aurora span { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; mix-blend-mode: screen; }
+.ph-aurora span:nth-child(1) { left: 42%; top: -30%; width: 46vmax; height: 46vmax; background: rgb(var(--fi-accent) / 0.42); animation: aurora-a 16s ease-in-out infinite alternate; }
+.ph-aurora span:nth-child(2) { left: -12%; top: 35%; width: 38vmax; height: 38vmax; background: rgb(var(--fi-secondary) / 0.34); animation: aurora-b 21s ease-in-out infinite alternate; }
+.ph-aurora span:nth-child(3) { right: -10%; bottom: -40%; width: 40vmax; height: 40vmax; background: rgb(246 213 143 / 0.26); animation: aurora-c 25s ease-in-out infinite alternate; }
+@keyframes aurora-a { to { transform: translate(-14vw, 12vh) scale(1.2); } }
+@keyframes aurora-b { to { transform: translate(16vw, -10vh) scale(0.85); } }
+@keyframes aurora-c { to { transform: translate(-18vw, -14vh) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .hero-page, .deep-live, .ph-aurora span { animation: none; } }
 
 /* Sections hors écran (usePageFx) : animations CSS en pause, reprises à l'identique au retour */
 [data-offscreen] *, [data-offscreen] *::before, [data-offscreen] *::after { animation-play-state: paused !important; }

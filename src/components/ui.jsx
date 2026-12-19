@@ -36,21 +36,21 @@ export function Counter({ value, prefix = '', suffix = '', className = '', decim
   return <span ref={ref} className={`tabular-nums ${className}`}>{prefix}{fmt(shown)}{suffix}</span>;
 }
 
-/** Bandeau de logos partenaires, deux rangées en sens opposés (CSS pur). */
-export function PartnersMarquee() {
+/** Bandeau de logos (en couleur), une rangée qui défile (CSS pur). `groupe` : 'partenaire' ou 'client' ; sans groupe, toute la liste.
+ *  Un logo sans groupe (ajouté par le propriétaire) est rangé avec les partenaires. */
+export function PartnersMarquee({ groupe, reverse = false }) {
   const { listes } = useSite();
-  const list = listes.partenaires.filter((p) => p.visible !== false);
+  const list = listes.partenaires.filter((p) => p.visible !== false && (!groupe || (p.groupe || 'partenaire') === groupe));
   if (!list.length) return null;
-  const half = Math.ceil(list.length / 2);
-  const rows = [list.slice(0, half), list.slice(half)];
+  const rows = [list];
   return (
     <div className="space-y-4">
       {rows.map((row, r) => (
         <div key={r} className="marquee overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-          <div className={`marquee-track gap-4 ${r ? 'reverse' : ''}`} style={{ "--marquee-duration": `${Math.max(40, row.length * 5)}s` }}>
+          <div className={`marquee-track gap-4 ${reverse ? 'reverse' : ''}`} style={{ "--marquee-duration": `${Math.max(40, row.length * 5)}s` }}>
             {[...row, ...row].map((p, i) => (
               <div key={`${p.id}-${i}`} className="flex h-28 w-52 sm:h-32 sm:w-60 shrink-0 items-center justify-center rounded-2xl bg-white border border-fi-light/70 px-6" aria-hidden={i >= row.length}>
-                <img src={imgSrc(p.image)} alt={p.nom} width={200} height={90} loading="lazy" decoding="async" className="max-h-20 sm:max-h-24 w-auto max-w-full object-contain grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition" />
+                <img src={imgSrc(p.image)} alt={p.nom} width={200} height={90} loading="lazy" decoding="async" className="max-h-20 sm:max-h-24 w-auto max-w-full object-contain" />
               </div>
             ))}
           </div>
@@ -60,9 +60,9 @@ export function PartnersMarquee() {
   );
 }
 
-/** En-tête des pages intérieures : même univers que l'accueil — sol vivant (microbes en canvas),
+/** En-tête des pages intérieures : fond vert en dégradé animé (.hero-page), sol vivant (microbes en canvas),
  *  bague d'oculaire qui tourne au défilement, image en Ken Burns + parallaxe, titre en rideau. */
-export function PageHero({ title, text, children, image, kicker, variant }) {
+export function PageHero({ title, text, children, image, kicker, variant, big = false }) {
   const ref = useRef(null);
   const micro = useRef(null);
   useEffect(() => { micro.current?.set(0.7); });
@@ -83,10 +83,12 @@ export function PageHero({ title, text, children, image, kicker, variant }) {
     gsap.to(q('.ph-content'), { y: -60, opacity: 0.15, ease: 'none', scrollTrigger: { ...st, start: '30% top' } });
   }, { scope: ref });
   return (
-    <section ref={ref} className="hero-page relative bg-fi-deep text-white overflow-hidden pt-[calc(var(--header-h)+4rem)] pb-16 md:pb-24 min-h-[62svh] md:min-h-[70svh] flex items-end">
-      {image && <img src={image} alt="" aria-hidden className="ph-img absolute inset-0 h-full w-full object-cover opacity-30 will-change-transform" loading="eager" fetchpriority="high" />}
+    <section ref={ref} className="hero-page relative text-white overflow-hidden pt-[calc(var(--header-h)+4rem)] pb-16 md:pb-24 min-h-[62svh] md:min-h-[70svh] flex items-end">
+      {/* Fond vivant : dégradé vert qui glisse lentement + trois halos de lumière qui dérivent (voir .hero-page) */}
+      <div aria-hidden className="ph-aurora pointer-events-none absolute inset-0 overflow-hidden"><span /><span /><span /></div>
+      {image && <img src={image} alt="" aria-hidden className="ph-img absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-luminosity will-change-transform" loading="eager" fetchpriority="high" />}
       {!variant && <div aria-hidden className="absolute inset-0 opacity-70"><MicroCanvas api={micro} /></div>}
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-fi-deep via-fi-deep/70 to-fi-deep/30" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-tr from-[#0b3a20]/85 via-[#0b3a20]/25 to-transparent" />
       {variant && <HeroArt variant={variant} />}
       {!variant && <svg aria-hidden className="ph-ring absolute -right-[18vmin] top-1/2 h-[90vmin] w-[90vmin] -translate-y-1/2 text-fi-accent/25 md:-right-[10vmin]" viewBox="0 0 200 200" fill="none" stroke="currentColor">
         <circle cx="100" cy="100" r="98" strokeWidth="0.4" />
@@ -97,7 +99,7 @@ export function PageHero({ title, text, children, image, kicker, variant }) {
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[1]"><div className="grain h-full" /></div>
       <div className="ph-content wrap relative z-[2]">
         {kicker && <p className="ph-up mb-4 text-sm font-medium text-fi-accent">{kicker}</p>}
-        <h1 className="ph-title text-display-lg !text-white max-w-3xl">{title}</h1>
+        <h1 className={`ph-title !text-white max-w-3xl ${big ? 'text-display-xl' : 'text-display-lg'}`}>{title}</h1>
         {text && <p className="ph-up mt-5 max-w-2xl text-lg text-white/80 leading-relaxed">{text}</p>}
         {children && <div className="ph-up">{children}</div>}
       </div>

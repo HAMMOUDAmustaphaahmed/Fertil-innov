@@ -31,8 +31,10 @@ AddDefaultCharset utf-8
   # --- Redirections (anciennes adresses du site WordPress, ancien « Guide des sols ») ---
   RewriteRule ^en/homepage/?$ /en [R=301,L]
   RewriteRule ^en/contact-us/?$ /en/contact [R=301,L]
-  RewriteRule ^sols/?$ /faq#guide [R=301,NE,L]
-  RewriteRule ^(en|es)/sols/?$ /$1/faq#guide [R=301,NE,L]
+  RewriteRule ^activites/?$ /expertise [R=301,L]
+  RewriteRule ^(en|es)/activites/?$ /$1/expertise [R=301,L]
+  RewriteRule ^sols/?$ /faq [R=301,L]
+  RewriteRule ^(en|es)/sols/?$ /$1/faq [R=301,L]
 
   # --- Adresses propres : /services/index.html et /services.html → /services ---
   RewriteCond %{THE_REQUEST} \s/+(.*?)/?index\.html[\s?] [NC]

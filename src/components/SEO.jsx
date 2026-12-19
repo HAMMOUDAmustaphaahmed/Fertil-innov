@@ -54,7 +54,7 @@ export default function SEO({ title, description, path = '/', image, jsonLd = []
     <Helmet htmlAttributes={{ lang }}>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      <meta name="keywords" content={`microbiologie des sols, analyse de sol, biofertilisation, mycorhizes, dépollution des sols, phytoremédiation, ${keywords}`} />
+      <meta name="keywords" content={`microbiologie des sols, analyse de sol, biofertilisation, mycorhizes, dépollution des sols, phytoremédiation, plante invasive, plantes invasives, ${keywords}`} />
       <meta name="geo.region" content="FR-OCC" />
       <meta name="geo.placename" content={site.entreprise.ville} />
       <link rel="canonical" href={url} />

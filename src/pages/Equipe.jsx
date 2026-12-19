@@ -22,10 +22,10 @@ export default function Equipe() {
   return (
     <>
       <SEO title={t('equipe_page_titre')} description={t('seo_equipe')} path="/equipe" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_equipe'), path: '/equipe' }]} />
-      <PageHero variant="myco" kicker={t('equipe_kicker')} title={t('equipe_page_titre')} text={t('equipe_page_texte')} image="/images/labo-recherche.webp" />
+      <PageHero variant="myco" title={t('equipe_page_titre')} image="/images/labo-recherche.webp" big />
       <section ref={ref} className="section">
         <div className="wrap">
-          <SectionHeader kicker={t('equipe_kicker')} title={t('equipe_titre')} />
+          <SectionHeader title={t('equipe_titre')} text={t('equipe_page_texte')} />
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {list.map((m, i) => (
               <li key={m.id} className="reveal card fx-tilt overflow-hidden group" style={{ '--i': i }}>
@@ -43,8 +43,8 @@ export default function Equipe() {
             ))}
           </ul>
 
-          <div className="reveal mt-20 rounded-3xl bg-fi-deep text-white grain p-8 md:p-12 flex flex-col md:flex-row md:items-center gap-6">
-            <SectionHeader dark kicker={t('equipe_kicker')} title={t('equipe_cta_titre')} text={t('equipe_cta_texte')} className="flex-1" />
+          <div className="reveal mt-20 rounded-3xl deep-live text-white grain p-8 md:p-12 flex flex-col md:flex-row md:items-center gap-6">
+            <SectionHeader dark title={t('equipe_cta_titre')} text={t('equipe_cta_texte')} className="flex-1" />
             <Link to={p('/contact')} state={{ subject: 'info' }} className="btn-accent shrink-0">{t('nav_contact')} <ArrowRight size={16} aria-hidden /></Link>
           </div>
         </div>

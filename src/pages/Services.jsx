@@ -6,7 +6,6 @@ import Icon, { SERVICE_ICON } from '../components/Icons';
 import { PageHero } from '../components/ui';
 import { useLang } from '../i18n/LangProvider';
 import { useSite } from '../site/SiteProvider';
-import { useReveal } from '../hooks/useReveal';
 import { openPois } from '../lib/pois';
 
 export default function Services() {
@@ -18,7 +17,6 @@ export default function Services() {
   const [current, setCurrent] = useState(initial);
   useEffect(() => { if (hash && services.some((s) => s.id === hash.slice(1))) setCurrent(hash.slice(1)); }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
   const active = services.find((s) => s.id === current) || services[0];
-  const ref = useReveal([current]);
 
   const jsonLd = services.map((s) => ({ '@context': 'https://schema.org', '@type': 'Service', name: L(s.titre), description: L(s.resume), serviceType: L(s.titre), provider: { '@type': 'Organization', name: "Fertil'Innov Environnement" }, areaServed: 'FR', url: `#${s.id}` }));
 
@@ -40,30 +38,30 @@ export default function Services() {
       </div>
 
       {active && (
-        <section ref={ref} id={active.id} className="section !pt-12" key={active.id}>
+        <section id={active.id} className="section !pt-12" key={active.id}>
           <div className="wrap grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <div className="flex items-center gap-4">
                 <Icon name={SERVICE_ICON[active.id]} emoji={active.emoji} tile="light" className="h-20 w-20" size="h-11 w-11" />
-                <h2 className="reveal text-display-md">{L(active.titre)}</h2>
+                <h2 className="text-display-md">{L(active.titre)}</h2>
               </div>
-              <p className="reveal mt-6 text-lg leading-relaxed text-fi-text/80">{L(active.intro)}</p>
+              <p className="mt-6 text-justify text-lg leading-relaxed text-fi-text/80">{L(active.intro)}</p>
               <ul className="mt-8 space-y-4">
                 {active.points.map((pt, i) => (
-                  <li key={i} className="reveal card p-5 flex gap-4">
+                  <li key={i} className="card p-5 flex gap-4">
                     <Icon emoji={pt.emoji} tile="light" className="h-12 w-12" size="h-7 w-7" />
-                    <div><h3 className="font-display font-semibold text-fi-dark">{L(pt.titre)}</h3><p className="mt-1 text-sm text-fi-text/75 leading-relaxed">{L(pt.texte)}</p></div>
+                    <div><h3 className="font-display font-semibold text-fi-dark">{L(pt.titre)}</h3><p className="mt-1 text-justify text-sm text-fi-text/75 leading-relaxed">{L(pt.texte)}</p></div>
                   </li>
                 ))}
               </ul>
             </div>
             <aside className="lg:col-span-5 lg:sticky lg:top-28 self-start space-y-5">
-              <dl className="reveal grid grid-cols-2 gap-4">
+              {active.stats?.length > 0 && <dl className={`grid gap-4 ${active.stats.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
                 {active.stats.map((st, i) => (
                   <div key={i} className="card p-5 text-center"><dd className="font-display text-3xl font-semibold text-fi-primary">{st.valeur}</dd><dt className="mt-1 text-sm text-fi-text/70">{L(st.label)}</dt></div>
                 ))}
-              </dl>
-              <div className="reveal card p-6 bg-fi-deep text-white border-none grain">
+              </dl>}
+              <div className="card p-6 deep-live text-white border-none grain">
                 <p className="text-sm text-white/75">{t('contact_devis_24h')}</p>
                 <Link to={p('/contact')} state={{ subject: 'devis', service: active.id }} className="mt-4 btn-accent w-full">{L(active.cta)} <ArrowRight size={16} aria-hidden /></Link>
                 <button type="button" onClick={() => openPois(lang === 'fr' ? `Je voudrais en savoir plus sur : ${L(active.titre)}` : lang === 'en' ? `I'd like to know more about: ${L(active.titre)}` : `Quisiera saber más sobre: ${L(active.titre)}`)} className="mt-2 btn-light w-full">{t('hero_bouton_2')}</button>
@@ -72,11 +70,11 @@ export default function Services() {
           </div>
 
           <div className="wrap mt-16">
-            <h2 className="reveal text-display-sm">{t('services_autres')}</h2>
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <h2 className="text-display-sm">{t('services_autres')}</h2>
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {services.filter((s) => s.id !== active.id).map((s) => (
-                <li key={s.id} className="reveal">
-                  <button type="button" onClick={() => { setCurrent(s.id); window.history.replaceState(null, '', `#${s.id}`); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="card w-full text-left p-5 hover:-translate-y-0.5 hover:shadow-leaf transition-[transform,box-shadow]">
+                <li key={s.id}>
+                  <button type="button" onClick={() => { setCurrent(s.id); window.history.replaceState(null, '', `#${s.id}`); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="card h-full w-full text-left p-5 hover:shadow-leaf transition-shadow">
                     <Icon name={SERVICE_ICON[s.id]} emoji={s.emoji} tile="light" className="h-12 w-12" size="h-7 w-7" />
                     <h3 className="mt-2 font-display font-semibold text-fi-dark">{L(s.titre)}</h3>
                     <p className="mt-1 text-sm text-fi-text/70 line-clamp-2">{L(s.resume)}</p>

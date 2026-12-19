@@ -192,7 +192,7 @@ const EMOJI = {
   '⏱': 'timer', '💰': 'quote', '🎯': 'target', '🎙': 'mic', '🎓': 'cap', '👥': 'people',
 };
 /** Icône des services, par identifiant (repli : icône d'après l'émoji). */
-export const SERVICE_ICON = { diagnostics: 'microscope', microbiologie: 'petri', biofertilisation: 'sprout', phytomanagement: 'leaves', remediation: 'remediation', formations: 'cap' };
+export const SERVICE_ICON = { diagnostics: 'microscope', microbiologie: 'petri', biosolutions: 'testtube', phytomanagement: 'leaves', formations: 'cap' };
 
 export const iconFor = (emoji) => EMOJI[String(emoji || '').replace(/️/g, '')];
 

@@ -390,8 +390,9 @@ export default function RhizoScene({ api, t = (k) => k }) {
         HORIZONS.forEach((H, i) => {
           const node = horizons.current[i]; if (!node) return;
           placeAt(node, H.at, alpha * 0.9, w, h);
-          const near = Math.max(0, 1 - Math.hypot((v3.x - mx) * w, (v3.y - my) * h) / 2 / 170) * lens;
-          show(node.lastChild.firstChild, Math.min(1, near * 2.2));
+          // Rayon large et réponse franche : le nom apparaît comme les autres étiquettes dès que la souris survole la zone
+          const near = Math.max(0, 1 - Math.hypot((v3.x - mx) * w, (v3.y - my) * h) / 2 / 260) * Math.max(lens, lensTarget * alpha);
+          show(node.lastChild.firstChild, Math.min(1, near * 3.2));
         });
         // Invite « touchez le sol » sous le bloc, jusqu'au premier clic / toucher
         hintAlpha += ((tapped ? 0 : alpha * Math.min(1, Math.max(0, time - 2.2))) - hintAlpha) * 0.08;
@@ -402,6 +403,10 @@ export default function RhizoScene({ api, t = (k) => k }) {
           v3.set(...a); spin.localToWorld(v3); v3.project(camera);
           node.style.transform = `translate(${((v3.x + 1) / 2) * w}px, ${((1 - v3.y) / 2) * h}px)`;
           show(node, alpha);
+          // Comme pour les horizons O, A, B, C : le point reste visible, le nom ne s'affiche que quand la souris
+          // (ou le doigt) passe à proximité.
+          const near = Math.max(0, 1 - Math.hypot((v3.x - mx) * w, (v3.y - my) * h) / 2 / 170) * Math.max(lens, lensTarget * alpha);
+          show(node.lastChild, Math.min(1, near * 3.2));
         });
       };
 
@@ -471,17 +476,11 @@ export default function RhizoScene({ api, t = (k) => k }) {
         {LABELS.map((L, i) => (
           <div key={L.key} ref={(n) => { labels.current[i] = n; }} className="absolute left-0 top-0 opacity-0 will-change-transform">
             <span className={`absolute -left-1.5 -top-1.5 h-3 w-3 rounded-full ${L.dot} ring-4 ring-white/10`} />
-            {L.side > 0 ? (
-              <>
-                <span className="absolute left-1.5 top-0 hidden h-px w-14 bg-white/40 md:block" />
-                <span className="absolute left-16 -top-3 hidden md:block whitespace-nowrap rounded-full border border-white/15 bg-fi-deep/70 px-2.5 py-0.5 text-[9px] md:px-3 md:py-1 md:text-[11px] font-medium text-white/90 backdrop-blur-md">{t(L.label)}</span>
-              </>
-            ) : (
-              <>
-                <span className="absolute right-1.5 top-0 hidden h-px w-14 bg-white/40 md:block" />
-                <span className="absolute right-16 -top-3 hidden md:block whitespace-nowrap rounded-full border border-white/15 bg-fi-deep/70 px-2.5 py-0.5 text-[9px] md:px-3 md:py-1 md:text-[11px] font-medium text-white/90 backdrop-blur-md">{t(L.label)}</span>
-              </>
-            )}
+            {/* Trait + nom : masqués tant que la souris n'est pas près du point (voir placeLabels) */}
+            <span className="absolute left-0 top-0 hidden opacity-0 md:block">
+              <span className={`absolute top-0 h-px w-14 bg-white/40 ${L.side > 0 ? 'left-1.5' : 'right-1.5'}`} />
+              <span className={`absolute -top-3 whitespace-nowrap rounded-full border border-white/15 bg-fi-deep/70 px-2.5 py-0.5 text-[9px] md:px-3 md:py-1 md:text-[11px] font-medium text-white/90 backdrop-blur-md ${L.side > 0 ? 'left-16' : 'right-16'}`}>{t(L.label)}</span>
+            </span>
           </div>
         ))}
         {/* Horizons du profil de sol : lettre, et nom révélé par la loupe de lumière (voir placeLabels) */}

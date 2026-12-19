@@ -22,28 +22,34 @@ function lazyPage(factory) {
   return Page;
 }
 const Services = lazyPage(() => import('./pages/Services'));
-const Activites = lazyPage(() => import('./pages/Activites'));
+const QuiSommesNous = lazyPage(() => import('./pages/QuiSommesNous'));
 const Expertise = lazyPage(() => import('./pages/Expertise'));
+const Realisations = lazyPage(() => import('./pages/Realisations'));
+const MentionsLegales = lazyPage(() => import('./pages/MentionsLegales'));
 const Formations = lazyPage(() => import('./pages/Formations'));
 const Chiffres = lazyPage(() => import('./pages/Chiffres'));
 const Blog = lazyPage(() => import('./pages/Blog'));
 const Faq = lazyPage(() => import('./pages/Faq'));
 const Contact = lazyPage(() => import('./pages/Contact'));
 const Equipe = lazyPage(() => import('./pages/Equipe'));
+// Espace de pilotage masqué : passer ESPACE_OUVERT à true pour rebrancher l'adresse (le code reste dans src/pages/Pilotage.jsx et src/admin).
+const ESPACE_OUVERT = false;
 const Pilotage = lazy(() => import('./pages/Pilotage'));
 const NotFound = lazyPage(() => import('./pages/NotFound'));
 
 export const PAGES = [
   { path: '/', Component: Home },
+  { path: '/qui-sommes-nous', Component: QuiSommesNous },
   { path: '/services', Component: Services },
-  { path: '/activites', Component: Activites },
   { path: '/expertise', Component: Expertise },
+  { path: '/realisations', Component: Realisations },
   { path: '/formations', Component: Formations },
   { path: '/chiffres', Component: Chiffres },
   { path: '/blog', Component: Blog },
   { path: '/faq', Component: Faq },
   { path: '/equipe', Component: Equipe },
   { path: '/contact', Component: Contact },
+  { path: '/mentions-legales', Component: MentionsLegales },
 ];
 const PREFIXES = ['', '/en', '/es'];
 
@@ -123,7 +129,7 @@ function AppContent() {
   useSmoothScroll();
   useScrollToTop();
   const location = useLocation();
-  const isAdmin = location.pathname === ESPACE_PATH || location.pathname.startsWith(`${ESPACE_PATH}/`) || location.pathname.startsWith('/admin');
+  const isAdmin = ESPACE_OUVERT && (location.pathname === ESPACE_PATH || location.pathname.startsWith(`${ESPACE_PATH}/`) || location.pathname.startsWith('/admin'));
   useAudience(location.pathname, isAdmin);
 
   return (
@@ -141,11 +147,13 @@ function AppContent() {
                   {PREFIXES.flatMap((prefix) => PAGES.map(({ path, Component }) => (
                     <Route key={prefix + path} path={prefix + path || '/'} element={<Component />} />
                   )))}
-                  {/* Ancien « Guide des sols » : fusionné dans la FAQ (redirection 301 aussi dans vercel.json) */}
-                  {PREFIXES.map((prefix) => <Route key={`${prefix}/sols`} path={`${prefix}/sols`} element={<Navigate to={`${prefix}/faq#guide`} replace />} />)}
-                  <Route path={ESPACE_PATH} element={<Pilotage />} />
+                  {/* Ancien « Guide des sols » : renvoie vers la FAQ (redirection 301 aussi dans vercel.json et .htaccess) */}
+                  {PREFIXES.map((prefix) => <Route key={`${prefix}/sols`} path={`${prefix}/sols`} element={<Navigate to={`${prefix}/faq`} replace />} />)}
+                  {/* « Activités » est devenue « Expertise » (redirection 301 aussi dans vercel.json et .htaccess) */}
+                  {PREFIXES.map((prefix) => <Route key={`${prefix}/activites`} path={`${prefix}/activites`} element={<Navigate to={`${prefix}/expertise`} replace />} />)}
+                  {ESPACE_OUVERT && <Route path={ESPACE_PATH} element={<Pilotage />} />}
                   {/* Ancienne adresse de l'espace propriétaire */}
-                  <Route path="/admin" element={<Navigate to={ESPACE_PATH} replace />} />
+                  {ESPACE_OUVERT && <Route path="/admin" element={<Navigate to={ESPACE_PATH} replace />} />}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </FxScope>

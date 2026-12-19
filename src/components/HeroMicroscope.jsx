@@ -3,7 +3,7 @@
 // l'oculaire (clip-path circulaire centré sur la motte) s'ouvre et l'on entre dans le sol vivant : un vrai sol
 // au microscope (agrégats, sable, pores, gouttes d'eau — SoilCanvas), racines qui se dessinent,
 // micro-organismes reliés par un réseau d'hyphes (canvas).
-// Trois chapitres (rhizosphère, souchothèque, remédiation) apparaissent aux points de repos.
+// Trois chapitres (plante, racines, sol et rhizosphère) apparaissent aux points de repos.
 // Sans JS : hero classique d'un écran (voir .hero-scene dans index.css).
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -16,11 +16,8 @@ import FieldCanvas from './FieldCanvas';
 import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap';
 import { openPois } from '../lib/pois';
 
-const CHAPTERS = [
-  { kicker: 'hero_ch1_kicker', titre: 'hero_ch1_titre', stat: 'hero_stat_1' },
-  { kicker: 'hero_ch2_kicker', titre: 'hero_ch2_titre', stat: 'hero_stat_3' },
-  { kicker: 'hero_ch3_kicker', titre: 'hero_ch3_titre', stat: 'hero_stat_2' },
-];
+// De la plante au sol : on descend à mesure que l'on défile.
+const CHAPTERS = [1, 2, 3].map((n) => ({ kicker: `hero_ch${n}_kicker`, mot: `hero_ch${n}_mot`, titre: `hero_ch${n}_titre`, points: `hero_ch${n}_points` }));
 const CH_AT = [0.3, 0.52, 0.74]; // position (0–1) de l'entrée de chaque chapitre dans la scène
 
 // Grains minéraux : taille (px), position, vitesse de parallaxe (les rapides sont au premier plan, plus flous).
@@ -41,7 +38,7 @@ const HAIRS = [
 const NODULES = [[640, 330], [1240, 610], [610, 420], [1100, 300], [760, 780], [300, 200]];
 
 export default function HeroMicroscope() {
-  const { t, p, lang } = useLang();
+  const { t, p } = useLang();
   const ref = useRef(null);
   const micro = useRef(null);
   const soil = useRef(null);
@@ -62,21 +59,16 @@ export default function HeroMicroscope() {
     else play();
 
     // Descente : une seule timeline pilotée par le défilement (0 → 1 sur toute la scène).
-    const fmt = new Intl.NumberFormat({ fr: 'fr-FR', en: 'en-GB', es: 'es-ES' }[lang] || 'fr-FR');
-    const mag = q('.hud-mag')[0];
     // Diamètre final de l'oculaire : clip-path circle(150 %) se rapporte à √(l² + h²) / √2
     // (taille posée en variable CSS au redimensionnement : surtout pas invalidateOnRefresh, qui ré-enregistrerait
     // l'état de départ des animations à la position de défilement courante et figerait le hero à mi-plongée)
     const sizeEye = () => { const b = q('.hero-micro')[0]; if (b) ref.current.style.setProperty('--eye-d', `${(Math.hypot(b.clientWidth, b.clientHeight) / Math.SQRT2) * 3}px`); };
     sizeEye(); window.addEventListener('resize', sizeEye);
-    // Canvas, scène 3D et grossissement suivent la progression
+    // Canvas et scène 3D suivent la progression
     const follow = (p) => {
       micro.current?.set(p);
       soil.current?.set(p);
       orb.current?.set?.(p);
-      const k = Math.min(1, Math.max(0, (p - 0.06) / 0.7));
-      const txt = `×${fmt.format(Math.round(Math.pow(1000, k) / (k > 0.4 ? 10 : 1)) * (k > 0.4 ? 10 : 1))}`;
-      if (mag && mag.textContent !== txt) mag.textContent = txt; // pas de recalcul du texte si la valeur n'a pas changé
     };
     const dive = { z: 1 };
     const tl = gsap.timeline({
@@ -108,8 +100,6 @@ export default function HeroMicroscope() {
       .set(q('.hero-land'), { visibility: 'hidden' }, 0.301) // champ totalement estompé
       .set(q('.hero-orb, .hero-veil, .eye-ring'), { visibility: 'hidden' }, 0.345); // oculaire grand ouvert : motte 3D, rayons et voile entièrement recouverts
     tl
-      .to(q('.hero-hud'), { opacity: 1, duration: 0.05 }, 0.22)
-      .to(q('.hud-bar'), { scaleX: 1, duration: 0.76 }, 0.22)
       .to(q('.root-main, .root-core'), { strokeDashoffset: 0, duration: 0.5, stagger: 0.03 }, 0.24)
       .to(q('.root-hair'), { strokeDashoffset: 0, duration: 0.18, stagger: 0.03 }, 0.4)
       .from(q('.nodule'), { scale: 0, transformOrigin: '50% 50%', duration: 0.06, stagger: 0.04, ease: 'back.out(3)' }, 0.5);
@@ -137,13 +127,13 @@ export default function HeroMicroscope() {
     window.addEventListener('fi:scrolled-top', reconcile); // fin du bouton « Retour en haut »
     const boot = setTimeout(reconcile, 600);
     return () => { field.current?.zoom(1); window.removeEventListener('fi:loader-done', play); window.removeEventListener('resize', sizeEye); window.removeEventListener('scroll', onScroll); window.removeEventListener('fi:scrolled-top', reconcile); clearTimeout(idle); clearTimeout(boot); };
-  }, { scope: ref, dependencies: [lang] });
+  }, { scope: ref });
 
   const title = t('hero_titre');
   const [l1, l2] = title.includes(',') ? [title.split(',')[0] + ',', title.split(',').slice(1).join(',').trim()] : [title, ''];
 
   return (
-    <section ref={ref} data-horizon="surface" className="hero-scene relative bg-fi-bg pt-[var(--header-h)]">
+    <section ref={ref} className="hero-scene relative bg-fi-bg pt-[var(--header-h)]">
       {/* Fenêtre sombre arrondie sous la barre de navigation : rien du hero n'est masqué par l'en-tête */}
       <div className="sticky top-[var(--header-h)] mx-2 sm:mx-3 h-[calc(100svh-var(--header-h)-0.5rem)] flex items-end overflow-hidden rounded-[28px] bg-fi-deep text-white">
         {/* Échelle macro : champ au couchant + lueur autour de la motte de terre vivante en 3D */}
@@ -201,7 +191,7 @@ export default function HeroMicroscope() {
             <button type="button" onClick={() => openPois()} className="btn-light">{t('hero_bouton_2')}</button>
           </div>
           <ul className="mt-8 md:mt-10 hidden sm:flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/75">
-            {['hero_stat_1', 'hero_stat_2', 'hero_stat_3'].map((k) => <li key={k} className="h-stat flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-fi-accent" aria-hidden />{t(k)}</li>)}
+            {['hero_stat_1', 'hero_stat_2'].map((k) => <li key={k} className="h-stat flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-fi-accent" aria-hidden />{t(k)}</li>)}
           </ul>
           <a href="#services" className="h-stat h-hint mt-10 hidden md:inline-flex items-center gap-2 text-xs text-white/60 hover:text-white transition-colors">{t('hero_scroll')} <ArrowDown size={14} className="animate-bounce" aria-hidden /></a>
         </div>
@@ -212,19 +202,14 @@ export default function HeroMicroscope() {
             <div className="wrap">
               <div className="max-w-2xl">
                 <p className="text-sm font-medium text-fi-accent tabular-nums">{String(i + 1).padStart(2, '0')} — {t(c.kicker)}</p>
-                <p className="mt-4 font-display text-display-lg text-white">{t(c.stat)}</p>
-                <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">{t(c.titre)}</p>
+                <p className="mt-4 font-display text-display-xl text-white">{t(c.mot)}</p>
+                <p className="mt-5 max-w-xl text-xl leading-relaxed text-white/85">{t(c.titre)}</p>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-fi-accent/90">{t(c.points)}</p>
               </div>
             </div>
           </div>
         ))}
 
-        {/* Lecture « microscope » : grossissement + barre d'échelle */}
-        <div aria-hidden className="hero-hud absolute top-5 right-5 md:top-8 md:right-8 z-[2] text-right text-[11px] uppercase tracking-[0.18em] text-white/55">
-          <p>{t('hero_hud')} <span className="hud-mag ml-2 font-display text-base normal-case tracking-normal text-fi-accent tabular-nums">×1</span></p>
-          <div className="mt-2 ml-auto h-px w-36 bg-white/20"><div className="hud-bar h-full origin-left scale-x-0 bg-fi-accent" /></div>
-          <p className="mt-2 flex items-center justify-end gap-2 normal-case tracking-normal"><span className="inline-block h-px w-8 bg-white/60" />10 µm</p>
-        </div>
       </div>
     </section>
   );

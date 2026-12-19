@@ -1,4 +1,5 @@
-// Pied de page : dégradé vert foncé → vert clair avec courbes de niveau, colonnes d'informations, herbe
+// Pied de page : dégradé vert foncé → vert clair avec courbes de niveau, trois colonnes aérées (contact, menu,
+// réseaux), herbe
 // au-dessus de la ligne du copyright. La description commence par la marque taillée dans un profil de sol :
 // des pousses sortent des lettres et se balancent.
 import { useRef } from 'react';
@@ -7,18 +8,16 @@ import { ArrowUp, Linkedin, MapPin, Phone, Mail } from 'lucide-react';
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from '../lib/gsap';
 import { useLang } from '../i18n/LangProvider';
 import { useSite, useImage } from '../site/SiteProvider';
-import { horairesAffichage } from '../data/infos';
 import { getLenis } from '../hooks/useSmoothScroll';
 
 const MARK = 'Fertil’Innov';
 const SPROUT_ON = [0, 3, 5, 7]; // lettres hautes : F, t, l, I
 
 export default function Footer() {
-  const { t, p, L, lang, path } = useLang();
+  const { t, p, path } = useLang();
   const site = useSite();
   const img = useImage();
   const e = site.entreprise;
-  const services = site.listes.services.filter((s) => s.visible !== false);
   // Retour en haut : en fin de course, ScrollTrigger est resynchronisé et le hero vérifie son état (voir reconcile)
   const toTop = () => {
     const done = () => { ScrollTrigger.update(); window.dispatchEvent(new Event('fi:scrolled-top')); };
@@ -45,12 +44,12 @@ export default function Footer() {
         <div aria-hidden className="pointer-events-none absolute inset-0"><div className="grain h-full" /></div>
 
         <div className={`wrap relative pb-6 ${!onContact ? 'pt-16' : 'pt-48'}`}>
-          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+          <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <img {...img('logo_rond')} alt={site.nom} width={112} height={112} className="h-28 w-28 rounded-full bg-white object-cover ring-4 ring-white/15 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.45)]" loading="lazy" decoding="async" />
+              <img {...img('logo_rond')} alt={site.nom} width={96} height={96} className="h-24 w-24 rounded-full bg-white object-cover ring-4 ring-white/15 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.45)]" loading="lazy" decoding="async" />
               {/* La marque animée ouvre la description : lettres taillées dans un profil de sol, pousses */}
-              <p className="mt-6 max-w-md text-white/85 leading-relaxed">
-                <span aria-hidden className="f-mark relative mb-2 block w-max pt-[0.3em] font-display text-[clamp(2.4rem,4.4vw,3.4rem)] font-bold leading-none tracking-tight">
+              <p className="mt-6 max-w-sm text-white/80 leading-relaxed">
+                <span aria-hidden className="f-mark relative mb-2 block w-max pt-[0.3em] font-display text-[clamp(2.2rem,4vw,3rem)] font-bold leading-none tracking-tight">
                   <span className="f-word block whitespace-nowrap">
                     {[...MARK].map((c, i) => (
                       <span key={i} className="relative">{c}{SPROUT_ON.includes(i) && (
@@ -68,50 +67,38 @@ export default function Footer() {
                 <span className="sr-only">{MARK} </span>
                 {descRest}
               </p>
-              <p className="mt-4 text-sm text-[#dcf3b0]">{t('footer_certifs')}</p>
-              <div className="mt-5 flex items-center gap-3">
-                <a href={e.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-fi-accent hover:text-fi-deep transition-colors"><Linkedin size={18} /></a>
-                <a href={`tel:${e.telephone.replace(/\s/g, '')}`} aria-label={t('contact_tel_titre')} className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-fi-accent hover:text-fi-deep transition-colors"><Phone size={18} /></a>
-                <a href={`mailto:${e.email}`} aria-label={t('contact_email_titre')} className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-fi-accent hover:text-fi-deep transition-colors"><Mail size={18} /></a>
-              </div>
+            </div>
+
+            <div className="lg:col-span-3">
+              <h3 className="font-display text-white text-base font-semibold mb-5">{t('nav_contact')}</h3>
+              <address className="not-italic text-sm text-white/85 space-y-3">
+                <p className="flex gap-2.5"><MapPin size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span>{e.adresse}<br />{e.codePostal} {e.ville}, {e.pays}</span></p>
+                <p className="flex gap-2.5"><Phone size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span><a href={`tel:${e.telephone.replace(/\s/g, '')}`} className="hover:text-[#dcf3b0]">{e.telephone}</a><br /><a href={`tel:${e.mobile.replace(/\s/g, '')}`} className="hover:text-[#dcf3b0]">{e.mobile}</a></span></p>
+                <p className="flex gap-2.5"><Mail size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><a href={`mailto:${e.email}`} className="hover:text-[#dcf3b0] break-all">{e.email}</a></p>
+              </address>
             </div>
 
             <div className="lg:col-span-2">
-              <h3 className="font-display text-white text-base font-semibold mb-4">{t('footer_services')}</h3>
-              <ul className="space-y-2.5 text-sm text-white/85">
-                {services.map((s) => <li key={s.id}><Link to={`${p('/services')}#${s.id}`} className="hover:text-[#dcf3b0] transition-colors">{L(s.titre)}</Link></li>)}
+              <h3 className="font-display text-white text-base font-semibold mb-5">{t('footer_menu')}</h3>
+              <ul className="space-y-3 text-sm text-white/85">
+                <li><Link to={p('/qui-sommes-nous')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_qui')}</Link></li>
+                <li><Link to={p('/expertise')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_expertise')}</Link></li>
+                <li><Link to={p('/services')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_services')}</Link></li>
+                <li><Link to={p('/realisations')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_realisations')}</Link></li>
                 <li><Link to={p('/formations')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_formations')}</Link></li>
               </ul>
             </div>
 
             <div className="lg:col-span-2">
-              <h3 className="font-display text-white text-base font-semibold mb-4">{t('footer_entreprise')}</h3>
-              <ul className="space-y-2.5 text-sm text-white/85">
-                <li><Link to={`${p('/')}#realisations`} className="hover:text-[#dcf3b0] transition-colors">{t('footer_realisations')}</Link></li>
-                <li><Link to={p('/activites')} className="hover:text-[#dcf3b0] transition-colors">{t('footer_rd')}</Link></li>
-                <li><Link to={p('/expertise')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_expertise')}</Link></li>
-                <li><Link to={p('/equipe')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_equipe')}</Link></li>
-                <li><Link to={p('/chiffres')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_chiffres')}</Link></li>
-                <li><Link to={p('/blog')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_blog')}</Link></li>
-                <li><Link to={`${p('/faq')}#guide`} className="hover:text-[#dcf3b0] transition-colors">{t('nav_guide')}</Link></li>
-                <li><Link to={p('/faq')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_faq')}</Link></li>
-                <li><Link to={p('/contact')} className="hover:text-[#dcf3b0] transition-colors">{t('nav_contact')}</Link></li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-3">
-              <h3 className="font-display text-white text-base font-semibold mb-4">{t('nav_contact')}</h3>
-              <address className="not-italic text-sm text-white/85 space-y-2.5">
-                <p className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span>{e.adresse}<br />{e.codePostal} {e.ville}, {e.pays}</span></p>
-                <p className="flex gap-2"><Phone size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span><a href={`tel:${e.telephone.replace(/\s/g, '')}`} className="hover:text-[#dcf3b0]">{e.telephone}</a><br /><a href={`tel:${e.mobile.replace(/\s/g, '')}`} className="hover:text-[#dcf3b0]">{e.mobile}</a></span></p>
-                <p className="flex gap-2"><Mail size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><a href={`mailto:${e.email}`} className="hover:text-[#dcf3b0] break-all">{e.email}</a></p>
-                <p className="pt-1 text-white/75">{horairesAffichage(site.horaires, lang).map((h) => `${h.jour} ${h.heures}`).join(' · ')}</p>
-              </address>
+              <h3 className="font-display text-white text-base font-semibold mb-5">{t('footer_suivez')}</h3>
+              <a href={e.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 text-sm text-white/85 hover:text-[#dcf3b0] transition-colors">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10"><Linkedin size={18} aria-hidden /></span> LinkedIn
+              </a>
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/20 pt-6 text-xs text-white">
-            <p>© {new Date().getFullYear()} {site.nom}. {t('footer_droits')}</p>
+          <div className="mt-14 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/20 pt-6 text-xs text-white">
+            <p>© {new Date().getFullYear()} {site.nom}. {t('footer_droits')} · <Link to={p('/mentions-legales')} className="underline underline-offset-2 hover:text-[#dcf3b0]">{t('nav_mentions')}</Link></p>
             <button type="button" onClick={toTop} className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 py-2 hover:bg-white/20 transition-colors min-h-[40px]">{t('footer_haut')} <ArrowUp size={14} aria-hidden /></button>
           </div>
         </div>

@@ -2,8 +2,9 @@
 // Identiques sur ordinateur et mobile ; seule l'interaction change (souris : survol, tactile : appui).
 //  - titres h2 : rideau (clip-path) qui se lève
 //  - images de contenu : ouverture en clip-path arrondi + légère parallaxe
-//  - cartes .card : inclinaison 3D au pointeur (survol ou appui) + reflet
-//  - boutons .btn / .fx-magnetic : attraction magnétique (souris) ou rebond (tactile)
+//  - cartes .fx-tilt (portraits de l'équipe) : inclinaison 3D au pointeur (survol ou appui) + reflet.
+//    Les autres cartes (.card) restent immobiles : elles « dansaient » sous la souris et gênaient la lecture.
+//  - boutons .fx-magnetic : attraction magnétique (souris) ou rebond (tactile)
 //  - sections sombres : s'ouvrent comme une carte qui prend toute la largeur
 // Exclusions : hero d'accueil (.hero-scene), éléments [data-fx-off], contenus « sticky ».
 import { useEffect } from 'react';
@@ -56,15 +57,15 @@ export function usePageFx(ref) {
         });
       });
 
-      // 4. Petites lignes (kickers) : l'espacement se resserre
+      // 4. Petites lignes (kickers) : simple fondu (sans mouvement latéral)
       root.querySelectorAll('.kicker').forEach((el) => {
         if (!ok(el)) return;
-        gsap.from(el, { letterSpacing: '0.35em', opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+        gsap.from(el, { opacity: 0, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
       });
     }, root);
 
     // 5. Cartes 3D : survol (souris) ou appui (tactile)
-    root.querySelectorAll('.card, .fx-tilt').forEach((card) => {
+    root.querySelectorAll('.fx-tilt').forEach((card) => {
       if (!ok(card)) return;
       card.classList.add('fx-shine');
       gsap.set(card, { transformPerspective: 1000 });
@@ -73,7 +74,7 @@ export function usePageFx(ref) {
       const tilt = (e) => {
         const r = card.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width; const y = (e.clientY - r.top) / r.height;
-        ry((x - 0.5) * 10); rx((0.5 - y) * 8);
+        ry((x - 0.5) * 6); rx((0.5 - y) * 5);
         card.style.setProperty('--mx', `${x * 100}%`); card.style.setProperty('--my', `${y * 100}%`); card.style.setProperty('--shine', '1');
       };
       const reset = () => { rx(0); ry(0); card.style.setProperty('--shine', '0'); };
@@ -85,7 +86,7 @@ export function usePageFx(ref) {
     });
 
     // 6. Boutons : attraction magnétique (souris) / rebond (tactile)
-    root.closest('body')?.querySelectorAll('.btn, .btn-primary, .btn-accent, .btn-ghost, .btn-light, .fx-magnetic').forEach((b) => {
+    root.closest('body')?.querySelectorAll('.fx-magnetic').forEach((b) => {
       if (b.dataset.fxBound || b.closest('[data-fx-off]')) return;
       b.dataset.fxBound = '1';
       offs.push(() => { delete b.dataset.fxBound; gsap.set(b, { clearProps: 'x,y,scale' }); });
