@@ -39,7 +39,7 @@ export default function Expertise() {
 
   return (
     <>
-      <SEO title={t('activites_titre')} description={t('seo_activites')} path="/expertise" breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_expertise'), path: '/expertise' }]} />
+      <SEO title={t('seo_titre_expertise')} description={t('seo_activites')} path="/expertise" breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_expertise'), path: '/expertise' }]} />
       <PageHero variant="dna" title={t('activites_titre')} text={t('activites_texte')} />
 
       <section ref={ref} className="section">
@@ -79,7 +79,7 @@ export default function Expertise() {
               data-lenis-prevent className="w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl bg-white shadow-leaf">
               <div className="relative">
                 {media(active)}
-                <button type="button" onClick={() => setOpen(null)} aria-label="Fermer" className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-fi-dark hover:bg-white"><X /></button>
+                <button type="button" onClick={() => setOpen(null)} aria-label={t('a11y_fermer')} className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-fi-dark hover:bg-white"><X /></button>
               </div>
               <div className="p-6 md:p-8">
                 <h2 id="act-title" className="text-display-md">{L(active.titre)}</h2>

@@ -21,7 +21,7 @@ export default function Equipe() {
   }];
   return (
     <>
-      <SEO title={t('equipe_page_titre')} description={t('seo_equipe')} path="/equipe" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_equipe'), path: '/equipe' }]} />
+      <SEO title={t('seo_titre_equipe')} description={t('seo_equipe')} path="/equipe" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_equipe'), path: '/equipe' }]} />
       <PageHero variant="myco" title={t('equipe_page_titre')} image="/images/labo-recherche.webp" big />
       <section ref={ref} className="section">
         <div className="wrap">

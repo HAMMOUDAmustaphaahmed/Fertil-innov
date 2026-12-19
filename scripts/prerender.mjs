@@ -60,6 +60,7 @@ function cspMeta(page) {
 }
 
 let ok = 0; let ko = 0;
+const hashes = {}; // empreinte du contenu de chaque page (texte + balises), pour dater le sitemap
 const urls = [];
 for (const l of LANGS) for (const p of PATHS) {
   const url = localePath(p, l);
@@ -77,17 +78,28 @@ for (const l of LANGS) for (const p of PATHS) {
     const out = path.join(DIST, url === '/' ? '' : url.slice(1), 'index.html');
     mkdirSync(path.dirname(out), { recursive: true });
     writeFileSync(out, page);
+    hashes[url] = createHash('sha256').update(head.replace(/<script[\s\S]*?<\/script>/g, '') + html).digest('hex').slice(0, 16);
     ok++;
   } catch (e) { ko++; console.error('[prerender] échec', url, e?.message || e); }
 }
 
 // Sitemap avec alternates hreflang
 const today = new Date().toISOString().slice(0, 10);
+// Date de modification réelle de chaque page : scripts/sitemap-dates.json garde l'empreinte et la date du dernier
+// changement de contenu. Une page inchangée conserve sa date (une date identique partout, refaite à chaque build,
+// est ignorée par Google). Fichier à committer : le build Vercel ne peut pas le réécrire dans le dépôt.
+const DATES_FILE = path.resolve('scripts/sitemap-dates.json');
+let dates = {};
+try { dates = JSON.parse(readFileSync(DATES_FILE, 'utf8')); } catch { /* premier build */ }
+for (const [u, h] of Object.entries(hashes)) if (dates[u]?.hash !== h) dates[u] = { hash: h, date: today };
+for (const u of Object.keys(dates)) if (!urls.includes(u)) delete dates[u];
+try { writeFileSync(DATES_FILE, `${JSON.stringify(Object.fromEntries(Object.entries(dates).sort(([x], [y]) => x.localeCompare(y))), null, 2)}\n`); } catch { /* disque en lecture seule */ }
+const lastmod = (u) => dates[u]?.date || today;
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${PATHS.map((p) => LANGS.map((l) => `  <url>
     <loc>${siteUrl}${localePath(p, l)}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${lastmod(localePath(p, l))}</lastmod>
     <changefreq>${p === '/' || p === '/blog' ? 'weekly' : 'monthly'}</changefreq>
     <priority>${p === '/' ? '1.0' : p === '/services' || p === '/contact' ? '0.9' : '0.7'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${siteUrl}${localePath(p, x)}"/>`).join('\n')}
@@ -96,6 +108,54 @@ ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${site
 </urlset>
 `;
 writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap);
+// llms.txt : résumé du site pour les assistants IA, écrit à partir des mêmes données que les pages (toujours à jour).
+try {
+  const D = await import(pathToFileURL(path.resolve('src/data/site.js')).href);
+  const R = await import(pathToFileURL(path.resolve('src/data/realisations.js')).href);
+  const { CONTENT } = await import(pathToFileURL(path.resolve('src/data/content.js')).href);
+  const { ENTREPRISE } = await import(pathToFileURL(path.resolve('src/data/infos.js')).href);
+  const F = (v) => String((v && typeof v === 'object' ? v.fr : v) || '').replace(/\s+/g, ' ').trim();
+  const tx = (k) => F(site?.textes?.[k]) || F(CONTENT[k]?.defaut);
+  const liste = (k, def) => (site?.listes?.[k] || def).filter((x) => x.visible !== false);
+  const e = { ...ENTREPRISE, ...(site?.entreprise || {}) };
+  const nom = site?.nom || ENTREPRISE.nom;
+  const lien = (titre, p) => `[${titre}](${siteUrl}${p})`;
+  const partenaires = liste('partenaires', D.PARTENAIRES);
+  // `groupe` peut manquer dans une configuration enregistrée avant son ajout : on le retrouve dans les défauts du code.
+  const groupeDe = (x) => x.groupe || D.PARTENAIRES.find((d) => d.id === x.id || d.nom === x.nom)?.groupe || 'partenaire';
+  const noms = (g) => partenaires.filter((x) => groupeDe(x) === g).map((x) => x.nom).filter(Boolean).join(', ');
+  const llms = [
+    `# ${nom}`, '',
+    `> ${tx('seo_accueil')} ${tx('seo_qui')} Site en français (/), anglais (/en) et espagnol (/es).`, '',
+    '## Services',
+    ...liste('services', D.SERVICES).map((x) => `- ${lien(F(x.titre), `/services#${x.id}`)} : ${F(x.resume)}`), '',
+    '## Expertise',
+    ...liste('activites', D.ACTIVITES).map((x) => `- ${lien(F(x.titre), `/expertise#${x.id}`)} : ${F(x.texte) || F(x.sousTitre)}`), '',
+    '## Réalisations',
+    ...R.FAMILLES.flatMap((f) => f.projets.map((x) => `- ${lien(F(x.titre), `/realisations#${f.id}`)} : ${F(x.texte)} ${F(x.mission)}`.trim())),
+    `- ${lien(F(R.RECHERCHE.titre), `/realisations#${R.RECHERCHE.id}`)} : ${R.RECHERCHE.projets.map((x) => `${x.nom} (${x.cadre})`).join(', ')}.`, '',
+    '## Formations',
+    ...liste('formations', D.FORMATIONS).map((x) => `- ${lien(F(x.titre), '/formations')}${x.duree ? ` (${x.duree} j)` : ''} : ${F(x.texte)}`), '',
+    '## Questions fréquentes',
+    ...liste('faq', D.FAQ).flatMap((x) => [`### ${F(x.question)}`, F(x.reponse), '']),
+    '## Pages',
+    `- ${lien('Accueil', '/')}`,
+    ...[['qui', '/qui-sommes-nous', 'seo_qui'], ['services', '/services', 'seo_services'], ['expertise', '/expertise', 'seo_activites'], ['realisations', '/realisations', 'seo_realisations'],
+      ['formations', '/formations', 'seo_formations'], ['chiffres', '/chiffres', 'seo_chiffres'], ['blog', '/blog', 'seo_blog'], ['equipe', '/equipe', 'seo_equipe'], ['faq', '/faq', 'seo_faq'], ['contact', '/contact', 'seo_contact']]
+      .map(([k, p, d]) => `- ${lien(tx(`seo_titre_${k}`), p)} : ${tx(d)}`), '',
+    '## Équipe',
+    ...liste('equipe', D.EQUIPE).map((x) => `- ${x.nom}, ${F(x.role)} : ${F(x.texte)}`), '',
+    '## Partenaires et clients',
+    ...(noms('partenaire') ? [`- Partenaires scientifiques et institutionnels : ${noms('partenaire')}.`] : []),
+    ...(noms('client') ? [`- Ils nous font confiance : ${noms('client')}.`] : []), '',
+    '## Contact',
+    `- Siège : ${e.adresse}, ${e.codePostal} ${e.ville}, France${e.labo ? ` · ${e.labo.nom} : ${e.labo.adresse}, ${e.labo.codePostal} ${e.labo.ville}` : ''}`,
+    `- Téléphone : ${e.telephone}${e.mobile ? ` · Mobile : ${e.mobile}` : ''} · Email : ${e.email}`,
+    `- LinkedIn : ${e.linkedin}`,
+    `- Demande de devis : ${siteUrl}/contact`, '',
+  ].join('\n');
+  writeFileSync(path.join(DIST, 'llms.txt'), llms);
+} catch (err) { console.warn('[prerender] llms.txt non généré :', err?.message || err); }
 // robots.txt : on injecte l'URL réelle du sitemap
 const robots = path.join(DIST, 'robots.txt');
 if (existsSync(robots)) writeFileSync(robots, readFileSync(robots, 'utf8').replace(/Sitemap: .*/g, `Sitemap: ${siteUrl}/sitemap.xml`));

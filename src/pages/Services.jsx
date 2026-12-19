@@ -22,7 +22,7 @@ export default function Services() {
 
   return (
     <>
-      <SEO title={t('services_page_titre')} description={t('seo_services')} path="/services" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_services'), path: '/services' }]} />
+      <SEO title={t('seo_titre_services')} description={t('seo_services')} path="/services" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_services'), path: '/services' }]} />
       <PageHero variant="petri" title={t('services_page_titre')} text={t('services_page_texte')} />
 
       <div className="wrap -mt-8 relative z-[1]">

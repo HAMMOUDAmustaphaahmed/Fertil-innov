@@ -25,7 +25,7 @@ export default function QuiSommesNous() {
   const jsonLd = [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: t('qui_titre'), description: t('seo_qui'), mainEntity: { '@type': 'Organization', '@id': `${base}/#org`, name: nom } }];
   return (
     <>
-      <SEO title={t('nav_qui')} description={t('seo_qui')} path="/qui-sommes-nous" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_qui'), path: '/qui-sommes-nous' }]} />
+      <SEO title={t('seo_titre_qui')} description={t('seo_qui')} path="/qui-sommes-nous" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_qui'), path: '/qui-sommes-nous' }]} />
       <PageHero variant="network" kicker={t('qui_kicker')} title={t('qui_titre')} text={t('footer_description')} />
 
       <section ref={ref} className="section">

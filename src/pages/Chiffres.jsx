@@ -28,7 +28,7 @@ export default function Chiffres() {
   const real = listes.realisations.filter((r) => r.visible !== false);
   return (
     <>
-      <SEO title={t('chiffres_titre')} description={t('seo_chiffres')} path="/chiffres" breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_chiffres'), path: '/chiffres' }]} />
+      <SEO title={t('seo_titre_chiffres')} description={t('seo_chiffres')} path="/chiffres" breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_chiffres'), path: '/chiffres' }]} />
       <PageHero variant="data" title={t('chiffres_titre')} text={t('chiffres_texte')} image="/images/sol-profil.webp" />
       <section ref={ref} className="section">
         <div className="wrap">

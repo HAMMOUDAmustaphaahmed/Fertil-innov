@@ -183,7 +183,7 @@ export default function Chatbot() {
                 <p className="font-display font-semibold leading-tight">{t('pois_nom')} <span className="ml-1 rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide">IA</span></p>
                 <p className="text-xs text-white/70 flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-fi-accent" aria-hidden />{t('pois_role')}{typeof remaining === 'number' && <span className="text-white/50">· {remaining} {t('pois_reste')}</span>}</p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Fermer" className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/10"><X size={18} /></button>
+              <button type="button" onClick={() => setOpen(false)} aria-label={t('a11y_fermer')} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/10"><X size={18} /></button>
             </header>
 
             <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-3 bg-fi-bg" role="log" aria-live="polite">
@@ -212,7 +212,7 @@ export default function Chatbot() {
             <form onSubmit={(ev) => { ev.preventDefault(); send(); }} className="flex items-center gap-2 border-t border-fi-light bg-white px-3 py-2.5">
               <input ref={inputRef} value={input} onChange={(ev) => setInput(ev.target.value)} maxLength={500} placeholder={t('pois_placeholder')} aria-label={t('pois_placeholder')} disabled={!!blocked || remaining === 0}
                 className="flex-1 min-w-0 rounded-full bg-fi-bg px-4 py-2.5 text-sm outline-none border border-transparent focus:border-fi-primary/40 disabled:opacity-60" />
-              <button type="submit" disabled={busy || !input.trim() || !!blocked} aria-label="Envoyer" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fi-primary text-white hover:bg-fi-dark disabled:opacity-40 transition-colors"><Send size={16} /></button>
+              <button type="submit" disabled={busy || !input.trim() || !!blocked} aria-label={t('a11y_envoyer')} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fi-primary text-white hover:bg-fi-dark disabled:opacity-40 transition-colors"><Send size={16} /></button>
             </form>
           </motion.section>
         )}

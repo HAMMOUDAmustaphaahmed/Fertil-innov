@@ -15,7 +15,7 @@ export default function Blog() {
   const jsonLd = [{ '@context': 'https://schema.org', '@type': 'Blog', name: t('blog_titre'), blogPost: list.map((b) => ({ '@type': 'BlogPosting', headline: L(b.titre), datePublished: b.date, description: L(b.texte), url: b.lien, author: { '@type': 'Organization', name: nom } })) }];
   return (
     <>
-      <SEO title={t('blog_titre')} description={t('seo_blog')} path="/blog" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_blog'), path: '/blog' }]} />
+      <SEO title={t('seo_titre_blog')} description={t('seo_blog')} path="/blog" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_blog'), path: '/blog' }]} />
       <PageHero variant="leaves" title={t('blog_titre')} text={t('blog_texte')} />
       <section ref={ref} className="section">
         <div className="wrap grid gap-5 md:grid-cols-2 lg:grid-cols-3">

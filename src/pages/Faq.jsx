@@ -20,7 +20,7 @@ export default function Faq() {
   const jsonLd = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: list.map((f) => ({ '@type': 'Question', name: L(f.question), acceptedAnswer: { '@type': 'Answer', text: L(f.reponse) } })) }];
   return (
     <>
-      <SEO title={t('faq_titre')} description={t('seo_faq')} path="/faq" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_faq'), path: '/faq' }]} />
+      <SEO title={t('seo_titre_faq')} description={t('seo_faq')} path="/faq" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_faq'), path: '/faq' }]} />
       <PageHero variant="iris" title={t('faq_titre')} text={t('faq_texte')} />
 
       {/* 1. Questions fréquentes */}

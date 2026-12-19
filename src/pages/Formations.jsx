@@ -20,7 +20,7 @@ export default function Formations() {
   const jsonLd = list.map((f) => ({ '@context': 'https://schema.org', '@type': 'Course', name: L(f.titre), description: L(f.texte), provider: { '@type': 'Organization', name: "Fertil'Innov Environnement" }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: ['onsite', 'online'], courseWorkload: `PT${f.duree * 7}H` } }));
   return (
     <>
-      <SEO title={t('formations_titre')} description={t('seo_formations')} path="/formations" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_formations'), path: '/formations' }]} />
+      <SEO title={t('seo_titre_formations')} description={t('seo_formations')} path="/formations" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_formations'), path: '/formations' }]} />
       <PageHero variant="parcours" title={t('formations_titre')} text={t('formations_texte')} image="/images/labo-recherche.webp">
       </PageHero>
 

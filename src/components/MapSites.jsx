@@ -1,8 +1,10 @@
+import { useLang } from '../i18n/LangProvider';
 // Carte OpenStreetMap (Leaflet, sans clé) : siège + laboratoire. Chargée uniquement côté client.
 import { useEffect, useRef } from 'react';
 import { useSite } from '../site/SiteProvider';
 
 export default function MapSites({ className = '' }) {
+  const { t } = useLang();
   const ref = useRef(null);
   const { entreprise: e, nom } = useSite();
   useEffect(() => {
@@ -23,5 +25,5 @@ export default function MapSites({ className = '' }) {
     })();
     return () => { cancelled = true; map?.remove(); };
   }, [e, nom]);
-  return <div ref={ref} className={`h-72 md:h-full min-h-[18rem] w-full rounded-3xl overflow-hidden border border-fi-light bg-fi-mint ${className}`} role="region" aria-label="Carte" />;
+  return <div ref={ref} className={`h-72 md:h-full min-h-[18rem] w-full rounded-3xl overflow-hidden border border-fi-light bg-fi-mint ${className}`} role="region" aria-label={t('a11y_carte')} />;
 }

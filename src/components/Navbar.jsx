@@ -135,7 +135,7 @@ export default function Navbar() {
               <img {...img('logo')} alt={site.nom} width={150} height={52} className="h-9 sm:h-10 w-auto" />
             </Link>
 
-            <nav className="hidden xl:flex items-center" aria-label="Navigation principale">
+            <nav className="hidden xl:flex items-center" aria-label={t('a11y_nav')}>
               {LINKS.map((l) => {
                 const isActive = isOn(l);
                 return (
@@ -167,7 +167,7 @@ export default function Navbar() {
 
       <AnimatePresence>
         {open && (
-          <m.nav id="mobile-nav" aria-label="Navigation mobile" data-lenis-prevent
+          <m.nav id="mobile-nav" aria-label={t('a11y_nav_mobile')} data-lenis-prevent
             initial={{ clipPath: 'circle(0% at 100% 0%)' }} animate={{ clipPath: 'circle(150% at 100% 0%)' }} exit={{ clipPath: 'circle(0% at 100% 0%)' }} transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
             className="xl:hidden fixed inset-0 z-[39] overflow-y-auto bg-gradient-to-br from-[#efe3d0] via-fi-mint to-white"
             style={{ paddingTop: 'calc(var(--header-h) + 1rem)', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>

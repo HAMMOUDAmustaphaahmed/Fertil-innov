@@ -1,3 +1,4 @@
+import { useLang } from '../i18n/LangProvider';
 // Carte des sites d'intervention en France (OpenStreetMap + Leaflet, sans clé, chargée côté client uniquement).
 // Un repère par département ; les sites hors métropole sont listés sous la carte.
 import { useEffect, useRef } from 'react';
@@ -6,6 +7,7 @@ import { SITES } from '../data/realisations';
 const FRANCE = [[42.3, -4.9], [51.1, 8.3]];
 
 export default function MapFrance({ className = '' }) {
+  const { t } = useLang();
   const ref = useRef(null);
   useEffect(() => {
     let map;
@@ -22,5 +24,5 @@ export default function MapFrance({ className = '' }) {
     })();
     return () => { cancelled = true; map?.remove(); };
   }, []);
-  return <div ref={ref} data-fx-off className={`h-[26rem] md:h-[34rem] w-full rounded-3xl overflow-hidden border border-fi-light bg-fi-mint ${className}`} role="region" aria-label="Carte des sites d'intervention" />;
+  return <div ref={ref} data-fx-off className={`h-[26rem] md:h-[34rem] w-full rounded-3xl overflow-hidden border border-fi-light bg-fi-mint ${className}`} role="region" aria-label={t('a11y_carte')} />;
 }

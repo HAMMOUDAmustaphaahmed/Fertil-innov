@@ -16,7 +16,7 @@ export const ENTREPRISE = {
   email: 's.soussou@fertilinnov-environnement.com',
   linkedin: 'https://www.linkedin.com/company/fertil-innov-environnement',
   siteUrl: 'https://www.fertilinnov-environnement.com',
-  fondation: '2013',
+  fondation: '2016',
   timezone: 'Europe/Paris',
   coords: [43.6493, 3.8187],
   labo: { nom: 'Laboratoire', adresse: '2 Rue Louis Bréguet', codePostal: '34830', ville: 'Jacou', coords: [43.6616, 3.9103] },

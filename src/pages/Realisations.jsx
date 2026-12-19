@@ -39,7 +39,7 @@ export default function Realisations() {
   const ref = useReveal();
   return (
     <>
-      <SEO title={t('real_page_titre')} description={t('seo_realisations')} path="/realisations" breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_realisations'), path: '/realisations' }]} />
+      <SEO title={t('seo_titre_realisations')} description={t('seo_realisations')} path="/realisations" breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_realisations'), path: '/realisations' }]} />
       <PageHero variant="contours" title={t('real_page_titre')} text={t('real_page_texte')} image="/images/real-versant-revegetalise.webp">
         <nav aria-label={t('real_page_titre')} className="mt-8 flex flex-wrap gap-2">
           {[...FAMILLES, RECHERCHE].map((f) => <a key={f.id} href={`#${f.id}`} className="rounded-full bg-white/10 px-3.5 py-2 text-sm text-white/90 hover:bg-white hover:text-fi-deep transition-colors min-h-[40px] inline-flex items-center gap-2"><span className="font-display font-semibold text-fi-accent">{f.lettre}</span>{L(f.titre).split(' : ')[0]}</a>)}
