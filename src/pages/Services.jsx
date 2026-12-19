@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import SEO from '../components/SEO';
+import SEO, { useSiteUrl } from '../components/SEO';
 import Icon, { SERVICE_ICON } from '../components/Icons';
 import { PageHero } from '../components/ui';
 import { useLang } from '../i18n/LangProvider';
@@ -11,28 +11,37 @@ import { openPois } from '../lib/pois';
 export default function Services() {
   const { t, p, L, lang } = useLang();
   const { listes } = useSite();
+  const base = useSiteUrl();
   const { hash } = useLocation();
+  const { service: slug } = useParams();
+  const navigate = useNavigate();
   const services = listes.services.filter((s) => s.visible !== false);
-  const initial = hash && services.some((s) => s.id === hash.slice(1)) ? hash.slice(1) : services[0]?.id;
-  const [current, setCurrent] = useState(initial);
-  useEffect(() => { if (hash && services.some((s) => s.id === hash.slice(1))) setCurrent(hash.slice(1)); }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
-  const active = services.find((s) => s.id === current) || services[0];
+  const known = (id) => services.some((s) => s.id === id);
+  // Chaque service a sa propre adresse (/services/diagnostics…) : titre, description et données structurées propres.
+  // /services affiche le premier service. Les anciens liens /services#diagnostics sont renvoyés vers la nouvelle adresse.
+  const active = services.find((s) => s.id === slug) || services[0];
+  const pathOf = (s) => `/services/${s.id}`;
+  useEffect(() => { const id = hash.slice(1); if (!slug && id && known(id)) navigate(p(`/services/${id}`), { replace: true, state: { keepScroll: true } }); }, [hash, slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (slug && !known(slug)) return <Navigate to={p('/services')} replace />;
 
-  const jsonLd = services.map((s) => ({ '@context': 'https://schema.org', '@type': 'Service', name: L(s.titre), description: L(s.resume), serviceType: L(s.titre), provider: { '@type': 'Organization', name: "Fertil'Innov Environnement" }, areaServed: 'FR', url: `#${s.id}` }));
+  const ld = (s) => ({ '@context': 'https://schema.org', '@type': 'Service', name: L(s.titre), description: L(s.resume), serviceType: L(s.titre), provider: { '@id': `${base}/#org` }, areaServed: 'FR', url: `${base}${p(pathOf(s))}` });
+  const crumbs = [{ name: t('nav_accueil'), path: '/' }, { name: t('nav_services'), path: '/services' }];
 
   return (
     <>
-      <SEO title={t('seo_titre_services')} description={t('seo_services')} path="/services" jsonLd={jsonLd} breadcrumb={[{ name: t('nav_accueil'), path: '/' }, { name: t('nav_services'), path: '/services' }]} />
-      <PageHero variant="petri" title={t('services_page_titre')} text={t('services_page_texte')} />
+      {slug
+        ? <SEO title={t(`seo_titre_service_${active.id}`) || L(active.titre)} description={L(active.resume)} path={pathOf(active)} jsonLd={[ld(active)]} breadcrumb={[...crumbs, { name: L(active.titre), path: pathOf(active) }]} />
+        : <SEO title={t('seo_titre_services')} description={t('seo_services')} path="/services" jsonLd={services.map(ld)} breadcrumb={crumbs} />}
+      <PageHero variant="petri" title={slug ? L(active.titre) : t('services_page_titre')} text={slug ? L(active.resume) : t('services_page_texte')} />
 
       <div className="wrap -mt-8 relative z-[1]">
-        {/* Onglets des services (ancrés : chaque service reste une URL partageable) */}
+        {/* Onglets des services : de vrais liens, une adresse par service */}
         <nav aria-label="Services" className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">
           {services.map((s) => (
-            <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); setCurrent(s.id); window.history.replaceState(null, '', `#${s.id}`); }} aria-current={s.id === current ? 'page' : undefined}
-              className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors min-h-[44px] inline-flex items-center gap-2 ${s.id === current ? 'bg-fi-accent text-fi-deep shadow-leaf' : 'bg-white border border-fi-light text-fi-dark hover:bg-fi-mint'}`}>
+            <Link key={s.id} to={p(pathOf(s))} state={{ keepScroll: true }} aria-current={s.id === active.id ? 'page' : undefined}
+              className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors min-h-[44px] inline-flex items-center gap-2 ${s.id === active.id ? 'bg-fi-accent text-fi-deep shadow-leaf' : 'bg-white border border-fi-light text-fi-dark hover:bg-fi-mint'}`}>
               <Icon name={SERVICE_ICON[s.id]} emoji={s.emoji} size="h-5 w-5" />{L(s.titre)}
-            </a>
+            </Link>
           ))}
         </nav>
       </div>
@@ -41,11 +50,13 @@ export default function Services() {
         <section id={active.id} className="section !pt-12" key={active.id}>
           <div className="wrap grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="flex items-center gap-4">
-                <Icon name={SERVICE_ICON[active.id]} emoji={active.emoji} tile="light" className="h-20 w-20" size="h-11 w-11" />
-                <h2 className="text-display-md">{L(active.titre)}</h2>
-              </div>
-              <p className="mt-6 text-justify text-lg leading-relaxed text-fi-text/80">{L(active.intro)}</p>
+              {!slug && (
+                <div className="flex items-center gap-4">
+                  <Icon name={SERVICE_ICON[active.id]} emoji={active.emoji} tile="light" className="h-20 w-20" size="h-11 w-11" />
+                  <h2 className="text-display-md">{L(active.titre)}</h2>
+                </div>
+              )}
+              <p className={`${slug ? '' : 'mt-6 '}text-justify text-lg leading-relaxed text-fi-text/80`}>{L(active.intro)}</p>
               <ul className="mt-8 space-y-4">
                 {active.points.map((pt, i) => (
                   <li key={i} className="card p-5 flex gap-4">
@@ -74,11 +85,11 @@ export default function Services() {
             <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {services.filter((s) => s.id !== active.id).map((s) => (
                 <li key={s.id}>
-                  <button type="button" onClick={() => { setCurrent(s.id); window.history.replaceState(null, '', `#${s.id}`); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="card h-full w-full text-left p-5 hover:shadow-leaf transition-shadow">
+                  <Link to={p(pathOf(s))} className="card block h-full w-full text-left p-5 hover:shadow-leaf transition-shadow">
                     <Icon name={SERVICE_ICON[s.id]} emoji={s.emoji} tile="light" className="h-12 w-12" size="h-7 w-7" />
                     <h3 className="mt-2 font-display font-semibold text-fi-dark">{L(s.titre)}</h3>
                     <p className="mt-1 text-sm text-fi-text/70 line-clamp-2">{L(s.resume)}</p>
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -86,12 +97,6 @@ export default function Services() {
         </section>
       )}
 
-      {/* Contenu complet de tous les services pour les moteurs et les IA (rendu en HTML, replié visuellement) */}
-      <section className="sr-only" aria-hidden>
-        {services.map((s) => (
-          <article key={s.id}><h2>{L(s.titre)}</h2><p>{L(s.intro)}</p><ul>{s.points.map((pt, i) => <li key={i}>{L(pt.titre)} : {L(pt.texte)}</li>)}</ul></article>
-        ))}
-      </section>
     </>
   );
 }

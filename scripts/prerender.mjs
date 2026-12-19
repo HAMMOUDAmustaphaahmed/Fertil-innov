@@ -30,6 +30,12 @@ try {
 
 // Domaine officiel (canonical, sitemap, hreflang) — indépendant de l'URL Vercel de déploiement.
 const siteUrl = (site?.entreprise?.siteUrl || 'https://www.fertilinnov-environnement.com').replace(/\/$/, '');
+// Une page par service visible (/services/diagnostics…), en plus des pages fixes.
+{
+  const { SERVICES } = await import(pathToFileURL(path.resolve('src/data/site.js')).href);
+  const at = PATHS.indexOf('/services') + 1;
+  PATHS.splice(at, 0, ...(site?.listes?.services || SERVICES).filter((s) => s.visible !== false && /^[a-z0-9-]+$/.test(s.id)).map((s) => `/services/${s.id}`));
+}
 globalThis.window = undefined; // sécurité : aucun accès window côté serveur
 
 // Content-Security-Policy par page : seuls les scripts du site s'exécutent (fichiers de /assets + scripts en ligne
@@ -101,7 +107,7 @@ ${PATHS.map((p) => LANGS.map((l) => `  <url>
     <loc>${siteUrl}${localePath(p, l)}</loc>
     <lastmod>${lastmod(localePath(p, l))}</lastmod>
     <changefreq>${p === '/' || p === '/blog' ? 'weekly' : 'monthly'}</changefreq>
-    <priority>${p === '/' ? '1.0' : p === '/services' || p === '/contact' ? '0.9' : '0.7'}</priority>
+    <priority>${p === '/' ? '1.0' : p.startsWith('/services') || p === '/contact' ? '0.9' : '0.7'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${siteUrl}${localePath(p, x)}"/>`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}${localePath(p, 'fr')}"/>
   </url>`).join('\n')).join('\n')}
@@ -128,7 +134,7 @@ try {
     `# ${nom}`, '',
     `> ${tx('seo_accueil')} ${tx('seo_qui')} Site en français (/), anglais (/en) et espagnol (/es).`, '',
     '## Services',
-    ...liste('services', D.SERVICES).map((x) => `- ${lien(F(x.titre), `/services#${x.id}`)} : ${F(x.resume)}`), '',
+    ...liste('services', D.SERVICES).map((x) => `- ${lien(F(x.titre), `/services/${x.id}`)} : ${F(x.resume)}`), '',
     '## Expertise',
     ...liste('activites', D.ACTIVITES).map((x) => `- ${lien(F(x.titre), `/expertise#${x.id}`)} : ${F(x.texte) || F(x.sousTitre)}`), '',
     '## Réalisations',

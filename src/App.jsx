@@ -56,7 +56,8 @@ const PREFIXES = ['', '/en', '/es'];
 /** Charge le code de la page correspondant à l'URL (avant l'hydratation). */
 export function preloadRoute(pathname) {
   const bare = pathname.replace(/^\/(en|es)(?=\/|$)/, '') || '/';
-  const page = PAGES.find((x) => x.path === bare.replace(/\/$/, '') || (x.path === '/' && bare === '/'));
+  const one = bare.replace(/\/$/, '').replace(/^\/services\/[^/]+$/, '/services'); // page d'un service = page Services
+  const page = PAGES.find((x) => x.path === one || (x.path === '/' && bare === '/'));
   const C = page ? page.Component : NotFound;
   return C.preload ? C.preload().catch(() => {}) : Promise.resolve();
 }
@@ -140,13 +141,15 @@ function AppContent() {
             (lazy) remplaçait toute la transition par le fallback, qui perdait alors son état — l'ancienne page restait
             affichée, ou la nouvelle restait invisible (opacité 0), par exemple au clic sur le logo. */}
         <AnimatePresence mode="wait" initial={false}>
-          <m.div key={location.pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}>
+          <m.div key={location.pathname.replace(/(\/services)\/[^/]+\/?$/, '$1')} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}>
             <Suspense fallback={<PageFallback />}>
               <FxScope off={isAdmin}>
                 <Routes location={location}>
                   {PREFIXES.flatMap((prefix) => PAGES.map(({ path, Component }) => (
                     <Route key={prefix + path} path={prefix + path || '/'} element={<Component />} />
                   )))}
+                  {/* Une adresse par service : /services/diagnostics… (même page, service sélectionné) */}
+                  {PREFIXES.map((prefix) => <Route key={`${prefix}/services/:service`} path={`${prefix}/services/:service`} element={<Services />} />)}
                   {/* Ancien « Guide des sols » : renvoie vers la FAQ (redirection 301 aussi dans vercel.json et .htaccess) */}
                   {PREFIXES.map((prefix) => <Route key={`${prefix}/sols`} path={`${prefix}/sols`} element={<Navigate to={`${prefix}/faq`} replace />} />)}
                   {/* « Activités » est devenue « Expertise » (redirection 301 aussi dans vercel.json et .htaccess) */}

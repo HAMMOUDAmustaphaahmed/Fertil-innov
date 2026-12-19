@@ -1,6 +1,6 @@
 {
   "/": {
-    "hash": "2b9cc4b6fa8fa418",
+    "hash": "f5f7c10bee3fbd1b",
     "date": "2026-12-19"
   },
   "/blog": {
@@ -16,7 +16,7 @@
     "date": "2026-12-19"
   },
   "/en": {
-    "hash": "1b8312d5270a91d5",
+    "hash": "521114abd653aa94",
     "date": "2026-12-19"
   },
   "/en/blog": {
@@ -60,7 +60,23 @@
     "date": "2026-12-19"
   },
   "/en/services": {
-    "hash": "6d94e62fc531ead6",
+    "hash": "0f6a66e2849af85a",
+    "date": "2026-12-19"
+  },
+  "/en/services/biosolutions": {
+    "hash": "92052f1629113beb",
+    "date": "2026-12-19"
+  },
+  "/en/services/diagnostics": {
+    "hash": "4034524450a6fc55",
+    "date": "2026-12-19"
+  },
+  "/en/services/microbiologie": {
+    "hash": "7dbe212a37b5fd50",
+    "date": "2026-12-19"
+  },
+  "/en/services/phytomanagement": {
+    "hash": "c90d467910183f40",
     "date": "2026-12-19"
   },
   "/equipe": {
@@ -68,7 +84,7 @@
     "date": "2026-12-19"
   },
   "/es": {
-    "hash": "02375e4f46f71e3c",
+    "hash": "462fa2011db236c5",
     "date": "2026-12-19"
   },
   "/es/blog": {
@@ -112,7 +128,23 @@
     "date": "2026-12-19"
   },
   "/es/services": {
-    "hash": "11ec1e002a9bd7dc",
+    "hash": "4b03a32bb6ff1bac",
+    "date": "2026-12-19"
+  },
+  "/es/services/biosolutions": {
+    "hash": "c67312009b88e826",
+    "date": "2026-12-19"
+  },
+  "/es/services/diagnostics": {
+    "hash": "318e54a56a31e135",
+    "date": "2026-12-19"
+  },
+  "/es/services/microbiologie": {
+    "hash": "b10b41b602f5ee87",
+    "date": "2026-12-19"
+  },
+  "/es/services/phytomanagement": {
+    "hash": "69c7ce4609accda4",
     "date": "2026-12-19"
   },
   "/expertise": {
@@ -140,7 +172,23 @@
     "date": "2026-12-19"
   },
   "/services": {
-    "hash": "5bd1d6d9ba59a376",
+    "hash": "fbbfeaed1dbdc028",
+    "date": "2026-12-19"
+  },
+  "/services/biosolutions": {
+    "hash": "a98ce4faa184b549",
+    "date": "2026-12-19"
+  },
+  "/services/diagnostics": {
+    "hash": "76d8915411eae890",
+    "date": "2026-12-19"
+  },
+  "/services/microbiologie": {
+    "hash": "4772dd0955b45fd5",
+    "date": "2026-12-19"
+  },
+  "/services/phytomanagement": {
+    "hash": "d08623d485a64dbd",
     "date": "2026-12-19"
   }
 }

@@ -29,7 +29,7 @@ export function scrollToId(id) {
 }
 
 export function useScrollToTop() {
-  const { pathname, hash, key } = useLocation();
+  const { pathname, hash, key, state } = useLocation();
   const type = useNavigationType();
 
   useEffect(() => { if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; }, []);
@@ -69,6 +69,7 @@ export function useScrollToTop() {
       timer = setTimeout(seek, here ? 60 : EXIT_MS);
       return () => clearTimeout(timer);
     }
+    if (state?.keepScroll) return undefined; // onglets d'une même page (services) : on reste où l'on est
     jump(0);
     return undefined;
   }, [pathname, hash, key, type]);

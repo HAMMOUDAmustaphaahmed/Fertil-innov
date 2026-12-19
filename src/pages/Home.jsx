@@ -92,7 +92,7 @@ function Services() {
           {all.map((s) => {
             const dark = s.kind === 'formations';
             const top = `calc(var(--header-h) + 1rem + ${s.i * 14}px)`;
-            const href = dark ? p('/formations') : `${p('/services')}#${s.id}`;
+            const href = dark ? p('/formations') : p(`/services/${s.id}`);
             return (
               <li key={s.id} className="stack-card sticky" style={{ top }}>
                 <Link to={href} className={`stack-inner group relative grid overflow-hidden rounded-[2rem] border md:grid-cols-[1.15fr_0.85fr] md:min-h-[26rem] shadow-[0_30px_60px_-40px_rgb(var(--fi-deep)/0.45)] ${dark ? 'bg-fi-deep text-white border-white/10 grain' : `${CARD_TONES[s.i % CARD_TONES.length]} border-fi-light/70`}`}>

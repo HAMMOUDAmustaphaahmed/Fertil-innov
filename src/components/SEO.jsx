@@ -27,7 +27,7 @@ export function organizationJsonLd(site, base, lang) {
         telephone: e.telephone, email: e.email, sameAs: [e.linkedin].filter(Boolean),
         areaServed: ['FR', 'EU'], knowsLanguage: ['fr', 'en', 'es'],
         openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '18:00' }],
-        hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Services', itemListElement: (site.listes.services || []).filter((s) => s.visible !== false).map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.titre?.[lang] || s.titre?.fr, description: s.resume?.[lang] || s.resume?.fr, url: `${base}${localePath('/services', lang)}#${s.id}` } })) },
+        hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Services', itemListElement: (site.listes.services || []).filter((s) => s.visible !== false).map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.titre?.[lang] || s.titre?.fr, description: s.resume?.[lang] || s.resume?.fr, url: `${base}${localePath(`/services/${s.id}`, lang)}` } })) },
         employee: (site.listes.equipe || []).filter((m) => m.visible !== false).map((m) => ({ '@type': 'Person', name: m.nom, jobTitle: m.role?.[lang] || m.role?.fr })),
       },
       { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: site.nom, publisher: { '@id': `${base}/#org` }, inLanguage: LOCALE[lang] },

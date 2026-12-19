@@ -32,7 +32,7 @@ export function normalizePath(raw) {
   const m = /^\/(en|es)(?=\/|$)/.exec(p);
   const lang = m && LANGS.includes(m[1]) ? m[1] : 'fr';
   const bare = (m ? p.slice(m[0].length) : p) || '/';
-  if (!PAGES.includes(bare)) return 'autre';
+  if (!PAGES.includes(bare) && !/^\/services\/[a-z0-9-]{1,40}$/.test(bare)) return 'autre';
   return lang === 'fr' ? bare : bare === '/' ? `/${lang}` : `/${lang}${bare}`;
 }
 
