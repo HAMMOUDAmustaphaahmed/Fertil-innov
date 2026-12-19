@@ -6,7 +6,6 @@
 //  - commandes, boutons et actions inline → réponses immédiates SANS modèle ;
 //  - texte libre / photos → le Chef (IA), avec accusé de réception si c'est long.
 
-import { ESPACE_PATH } from '../../src/data/infos.js';
 import { env } from './env.js';
 import { store } from './store.js';
 import { checkPassword } from './admin.js';
@@ -59,7 +58,6 @@ export const BOT_COMMANDS = [
   { command: 'photos', description: '🖼 Photos du site' },
   { command: 'annuler', description: '↩️ Annuler la dernière modification' },
   { command: 'stats', description: '📊 Statistiques' },
-  { command: 'acces', description: '🔐 Identifiants de l’espace de pilotage' },
   { command: 'ia', description: '🤖 Assistant IA : état, marche / arrêt' },
   { command: 'visiteurs', description: '💬 Ce que demandent les visiteurs' },
   { command: 'deploy', description: '🚀 Régénérer les pages SEO' },
@@ -160,25 +158,6 @@ async function sendStats(chatId) {
   return send(chatId, lines.join('\n'));
 }
 
-// Identifiants de l'espace de pilotage : le bot n'échange jamais de mot de passe dans la conversation.
-// Il envoie un lien à usage unique (15 min) vers une page du site où le propriétaire choisit identifiant et mot de passe.
-async function sendAcces(chatId, key, name, origin) {
-  const { createSetupToken, accountForChat } = await import('./vault.js');
-  const s = await getSettings();
-  // Le lien pointe vers le site auquel le bot est réellement branché (adresse du webhook), avant toute adresse configurée.
-  const base = (origin || env.siteUrl || s.entreprise?.siteUrl || '').replace(/\/$/, '');
-  if (!base) return send(chatId, '⚠️ Adresse du site inconnue : définissez PUBLIC_SITE_URL sur le serveur.');
-  const acc = await accountForChat(key);
-  const token = await createSetupToken({ chatId: key, name });
-  // Le jeton est placé après « # » : cette partie de l'adresse n'est jamais envoyée au serveur ni écrite dans ses journaux.
-  const link = `${base}${ESPACE_PATH}#acces=${token}`;
-  const head = acc ? `🔐 <b>Espace de pilotage</b>\nIdentifiant actuel : <code>${acc.login}</code>${acc.lastLoginAt ? `\nDernière connexion : ${new Date(acc.lastLoginAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}` : ''}\n\nPour changer d’identifiant ou de mot de passe :` : '🔐 <b>Espace de pilotage</b>\nVous n’avez pas encore d’identifiants.\n\nPour les créer :';
-  return tg('sendMessage', {
-    chat_id: chatId, parse_mode: 'HTML', disable_web_page_preview: true,
-    text: `${head}\n${link}\n\nLien personnel, valable 15 minutes, utilisable une seule fois. Ne le transférez à personne.\nEnsuite, connectez-vous sur ${base}${ESPACE_PATH} : je vous enverrai ici un code à chaque connexion.`,
-  });
-}
-
 // État de l'assistant IA et interrupteur d'urgence : « /ia », « /ia off », « /ia on ».
 async function sendIa(chatId, key, text) {
   const { setAiEnabled, accountForChat } = await import('./vault.js');
@@ -193,7 +172,7 @@ async function sendIa(chatId, key, text) {
     return undefined;
   }
   await ensureAi({ fresh: true });
-  return send(chatId, `🤖 Assistant IA : ${env.aiEnabled ? '🟢 en marche' : '🔴 coupé'}\nFournisseur : ${env.providerId || env.provider} · modèle : ${env.model}\nRéglages : ${env.aiSource}\n\n/ia off pour le couper, /ia on pour le remettre en marche.\nLa clé et le modèle se règlent dans l’espace de pilotage (/acces).`);
+  return send(chatId, `🤖 Assistant IA : ${env.aiEnabled ? '🟢 en marche' : '🔴 coupé'}\nFournisseur : ${env.providerId || env.provider} · modèle : ${env.model}\nRéglages : ${env.aiSource}\n\n/ia off pour le couper, /ia on pour le remettre en marche.`);
 }
 
 async function sendImages(chatId) {
@@ -318,7 +297,8 @@ export async function handleUpdate(update, { origin = '' } = {}) {
     if (is('demandes', '📩 Demandes', '📩 Demandes à traiter')) return sendLeads(chatId, '📩 Demandes à traiter', 'toutes');
     if (is('semaine', '🗓 Cette semaine')) return sendLeads(chatId, '🗓 7 derniers jours', 'semaine', { tous_statuts: true });
     if (is('stats', '📊 Stats')) return sendStats(chatId);
-    if (is('acces') || cmd === 'accès') { await ensureCommandsRegistered(); return sendAcces(chatId, key, name, origin); }
+    // Commande retirée avec l'espace de pilotage (adresse masquée) : on met le menu à jour et on le dit.
+    if (is('acces') || cmd === 'accès') { await ensureCommandsRegistered(); return send(chatId, 'L’espace de pilotage est fermé pour le moment : la commande /acces n’est plus disponible. Tout se règle ici, dans cette conversation.'); }
     if (is('ia')) return sendIa(chatId, key, text);
     const menuOf = async (fn) => { const m = await fn(); return tg('sendMessage', { chat_id: chatId, text: m.text, parse_mode: 'HTML', reply_markup: m.reply_markup }); };
     if (is('site', '🌐 Modifier le site', '⚙️ Site')) return menuOf(siteMenu);

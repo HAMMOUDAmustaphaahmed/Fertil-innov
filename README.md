@@ -73,7 +73,7 @@ node scripts/chef-test.mjs "Quelles sont les demandes de la semaine ?"
 3. *Settings → Environment Variables* : copier toutes les variables de `.env.local`. `PUBLIC_SITE_URL` ne sert qu’aux liens dans les emails ; le SEO (canonical, hreflang, sitemap, JSON-LD) pointe toujours vers le domaine officiel `https://www.fertilinnov-environnement.com`, et toute autre adresse (ex. `*.vercel.app`) est servie en `noindex`.
 4. Déployer. Puis, une seule fois, enregistrer le webhook Telegram :
    `https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook?url=https://<votre-domaine>/api/telegram&secret_token=<TELEGRAM_WEBHOOK_SECRET>`
-5. Dans Telegram, envoyer `/start <ADMIN_PASSWORD>` à @Fertilinnov_bot. Ce mot de passe d'installation ne sert qu'à relier la conversation au bot : l'espace de pilotage a ses propres identifiants (commande `/acces`).
+5. Dans Telegram, envoyer `/start <ADMIN_PASSWORD>` à @Fertilinnov_bot. Ce mot de passe d'installation ne sert qu'à relier la conversation au bot.
 6. (Recommandé) *Settings → Git → Deploy Hooks* : créer un hook et le mettre dans `VERCEL_DEPLOY_HOOK_URL` — le Chef pourra régénérer les pages pré-rendues (`/deploy` ou « régénère les pages SEO ») après des modifications de contenu. Les visiteurs voient de toute façon les changements immédiatement (configuration chargée depuis `/api/site`).
 7. Le cron Vercel (`vercel.json`, 06:00 UTC) envoie chaque matin le briefing des demandes sur Telegram.
 
