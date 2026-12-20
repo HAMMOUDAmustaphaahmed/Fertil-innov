@@ -305,3 +305,6 @@ body:has(#mobile-nav) #petit-pois { display: none; }
 
 /* Boutons : leur ombre propre ne doit pas remplacer le liseré blanc de l'anneau de focus (lisible sur le hero sombre) */
 .btn:focus-visible { box-shadow: 0 0 0 7px #fff; }
+
+/* Figures au trait des pages Services (Hairline) : tracées dans les verts du site, sur le fond de page */
+.svc-figure { --hairline-plate: rgb(var(--fi-bg)); --hairline-hi: rgb(var(--fi-primary)); --hairline-edge: rgb(var(--fi-dark)); --hairline-mid: rgb(var(--fi-secondary)); --hairline-lo: rgb(var(--fi-light)); --hairline-stroke: 1.1; }

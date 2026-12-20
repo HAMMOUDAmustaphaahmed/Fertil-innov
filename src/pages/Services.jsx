@@ -3,6 +3,15 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { ArrowRight } from 'lucide-react';
 import SEO, { useSiteUrl } from '../components/SEO';
 import Icon, { SERVICE_ICON } from '../components/Icons';
+import { Sieve, Loupe, Plot, Terrain } from '@lucasmarkes/hairline/react';
+
+// Une figure au trait par service (bibliothèque Hairline) : elle réagit au pointeur et reste immobile sinon.
+const FIGURES = {
+  diagnostics: { C: Sieve, label: { fr: 'Colonne de tamis de laboratoire : le pointeur soulève un tamis', en: 'Stack of laboratory sieves: the pointer lifts one sieve', es: 'Columna de tamices de laboratorio: el puntero levanta un tamiz' } },
+  microbiologie: { C: Loupe, label: { fr: 'Loupe de laboratoire que le pointeur déplace sur une feuille', en: 'Laboratory loupe the pointer moves across a sheet', es: 'Lupa de laboratorio que el puntero desplaza sobre una hoja' } },
+  biosolutions: { C: Plot, label: { fr: 'Graphique en barres dont les barres se lèvent sous le pointeur', en: 'Bar chart whose bars rise under the pointer', es: 'Gráfico de barras cuyas barras se elevan bajo el puntero' } },
+  phytomanagement: { C: Terrain, label: { fr: 'Relief de terrain qui se soulève autour du pointeur', en: 'Terrain relief rising around the pointer', es: 'Relieve del terreno que se eleva alrededor del puntero' } },
+};
 import { PageHero } from '../components/ui';
 import { useLang } from '../i18n/LangProvider';
 import { useSite } from '../site/SiteProvider';
@@ -77,6 +86,7 @@ export default function Services() {
                 <Link to={p('/contact')} state={{ subject: 'devis', service: active.id }} className="mt-4 btn-accent w-full">{L(active.cta)} <ArrowRight size={16} aria-hidden /></Link>
                 <button type="button" onClick={() => openPois(lang === 'fr' ? `Je voudrais en savoir plus sur : ${L(active.titre)}` : lang === 'en' ? `I'd like to know more about: ${L(active.titre)}` : `Quisiera saber más sobre: ${L(active.titre)}`)} className="mt-2 btn-light w-full">{t('hero_bouton_2')}</button>
               </div>
+              {FIGURES[active.id] && (() => { const { C, label } = FIGURES[active.id]; return <C key={active.id} theme="light" intensity={0.6} aria-label={label[lang] || label.fr} className="svc-figure hidden lg:block mx-auto w-full max-w-[22rem]" />; })()}
             </aside>
           </div>
 

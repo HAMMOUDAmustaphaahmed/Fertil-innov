@@ -19,6 +19,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.125.0",
     "@gsap/react": "^2.1.2",
+    "@lucasmarkes/hairline": "^0.5.1",
     "@supabase/supabase-js": "^2.116.0",
     "exceljs": "^4.4.0",
     "framer-motion": "^11.11.17",
