@@ -7,6 +7,7 @@ import { env } from './env.js';
 import { buildLead, persistLead, publicLead, LEAD_TYPES } from './leads.js';
 import { sendLeadToCompany, sendLeadAck } from './emails.js';
 import { notifyOwner } from './telegram.js';
+import { sendLeadToRhizo } from './rhizo.js';
 import { nullableOptionals } from './llm.js';
 import { L } from '../../src/data/site.js';
 import { parisNow, isOpenAt, horairesAffichage } from '../../src/data/infos.js';
@@ -203,10 +204,11 @@ async function createLeadTool(input, ctx, lang) {
 
 /** Notifications d'une nouvelle demande (email entreprise, accusé client, Telegram). Ne bloque jamais. */
 export async function notifyLead(lead) {
-  const out = { company: false, ack: false, telegram: false };
+  const out = { company: false, ack: false, telegram: false, rhizo: false };
   // Les trois notifications partent en parallèle, chacune avec son propre délai maximum :
   // le visiteur ne doit jamais attendre plus de ~15 s après la création de sa demande.
-  const [c, a] = await Promise.allSettled([sendLeadToCompany(lead), sendLeadAck(lead)]);
+  const [c, a, r] = await Promise.allSettled([sendLeadToCompany(lead), sendLeadAck(lead), sendLeadToRhizo(lead)]);
+  if (r.status === 'fulfilled') out.rhizo = r.value; else console.error('rhizo', r.reason?.message);
   if (c.status === 'fulfilled') out.company = true; else console.error('email entreprise', c.reason?.message);
   if (a.status === 'fulfilled') out.ack = true; else console.error('accusé de réception', a.reason?.message);
   try {

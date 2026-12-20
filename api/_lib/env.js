@@ -52,6 +52,11 @@ export const env = {
   maxLeadsPerEmailPerDay: num(process.env.LEADS_MAX_PER_EMAIL_PER_DAY, 3),
 
   siteUrl: (process.env.PUBLIC_SITE_URL || '').replace(/\/$/, ''),
+
+  // Rhizo (application de gestion) : chaque demande y est copiée, dans Clients › Demandes. Facultatif.
+  rhizoUrl: (process.env.RHIZO_URL || '').replace(/\/$/, ''),
+  rhizoKey: process.env.RHIZO_KEY,             // clé de la source « Formulaire du site »
+  rhizoKeyChat: process.env.RHIZO_KEY_CHAT,    // clé de la source « Petit Pois » (sinon RHIZO_KEY sert aux deux)
   cronSecret: process.env.CRON_SECRET,
   // Adresse appelée pour régénérer les pages pré-rendues : hook de déploiement Vercel, ou tout autre hook (DEPLOY_HOOK_URL).
   deployHook: process.env.VERCEL_DEPLOY_HOOK_URL || process.env.DEPLOY_HOOK_URL || '',
