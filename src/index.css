@@ -60,7 +60,10 @@
   ::selection { background: rgb(var(--fi-accent) / 0.45); }
   h1, h2, h3, h4 { @apply font-display text-fi-dark; text-wrap: balance; }
   p { text-wrap: pretty; }
-  :focus-visible { outline: 3px solid rgb(var(--fi-accent)); outline-offset: 3px; border-radius: 4px; }
+  /* Anneau de focus : trait vert profond pris entre deux liserés blancs, lisible sur les fonds clairs comme sur les sections sombres */
+  :focus-visible { outline: 3px solid rgb(var(--fi-deep)); outline-offset: 2px; box-shadow: 0 0 0 7px #fff; border-radius: 4px; }
+  /* Texte justifié : césure automatique (selon la langue de la page) pour éviter les grands blancs entre les mots */
+  .text-justify { -webkit-hyphens: auto; hyphens: auto; }
   img { @apply max-w-full h-auto; }
   button, [role="button"] { touch-action: manipulation; }
 }
@@ -299,3 +302,6 @@
 
 /* Le bouton Petit Pois se cache pendant que le menu mobile est ouvert */
 body:has(#mobile-nav) #petit-pois { display: none; }
+
+/* Boutons : leur ombre propre ne doit pas remplacer le liseré blanc de l'anneau de focus (lisible sur le hero sombre) */
+.btn:focus-visible { box-shadow: 0 0 0 7px #fff; }

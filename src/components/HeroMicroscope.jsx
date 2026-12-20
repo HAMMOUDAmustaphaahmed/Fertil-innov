@@ -193,7 +193,7 @@ export default function HeroMicroscope() {
           <ul className="mt-8 md:mt-10 hidden sm:flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/75">
             {['hero_stat_1', 'hero_stat_2'].map((k) => <li key={k} className="h-stat flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-fi-accent" aria-hidden />{t(k)}</li>)}
           </ul>
-          <a href="#services" className="h-stat h-hint mt-10 hidden md:inline-flex items-center gap-2 text-xs text-white/60 hover:text-white transition-colors">{t('hero_scroll')} <ArrowDown size={14} className="animate-bounce" aria-hidden /></a>
+          <a href="#services" className="h-stat h-hint mt-10 hidden md:inline-flex items-center gap-2 text-xs text-white/60 hover:text-white transition-colors">{t('hero_scroll')} <ArrowDown size={14} aria-hidden /></a>
         </div>
 
         {/* Chapitres 1–3, révélés aux points de repos */}

@@ -254,7 +254,7 @@ function Realisations() {
                   <span className="core-corner left-4 top-4 border-l-2 border-t-2" /><span className="core-corner right-4 top-4 border-r-2 border-t-2" />
                   <span className="core-corner bottom-[calc(14%+1rem)] left-4 border-b-2 border-l-2" /><span className="core-corner bottom-[calc(14%+1rem)] right-4 border-b-2 border-r-2" />
                   <span className="core-cross" />
-                  <span className="absolute right-5 top-5 flex items-center gap-3 rounded-xl border border-white/20 bg-black/30 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/85 backdrop-blur-md">
+                  <span className="absolute right-5 top-5 flex items-center gap-3 rounded-xl border border-white/20 bg-black/30 px-3 py-2 text-[11px] font-semibold tabular-nums text-white/85 backdrop-blur-md">
                     <span className="flex flex-col leading-tight"><span className="text-fi-accent">{t('real_echantillon')} FI-{pad(i + 1)}</span></span>
                     <span className="core-barcode h-6 w-10" />
                   </span>
@@ -270,7 +270,7 @@ function Realisations() {
                   </span>
                 </span>
                 {/* Panneau ouvert : détails */}
-                <span className={`absolute inset-x-0 bottom-[14%] block p-6 md:p-8 transition-all duration-700 ${on ? 'translate-y-0 opacity-100 delay-300' : 'pointer-events-none translate-y-6 opacity-0'}`}>
+                <span className={`absolute inset-x-0 bottom-[14%] block p-6 md:p-8 transition-[transform,opacity] duration-700 ${on ? 'translate-y-0 opacity-100 delay-300' : 'pointer-events-none translate-y-6 opacity-0'}`}>
                   <span className="flex items-center gap-3 text-xs font-semibold">
                     <span className="rounded-full border border-fi-accent/40 bg-fi-accent/15 px-3 py-1 text-fi-accent backdrop-blur">{L(r.categorie)}</span>
                   </span>
@@ -288,7 +288,7 @@ function Realisations() {
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.75rem] bg-white/10 md:grid-cols-4">
           {counters.map((c) => (
             <div key={c.k} className="reveal bg-fi-deep p-6 md:p-8">
-              <dd className="font-display text-5xl md:text-6xl font-semibold bg-gradient-to-br from-white to-fi-accent bg-clip-text text-transparent"><Counter value={c.v} suffix={c.suffix} /></dd>
+              <dd className="font-display text-5xl md:text-6xl font-semibold text-white tabular-nums"><Counter value={c.v} suffix={c.suffix} /></dd>
               <dt className="mt-2 text-sm text-white/65">{t(c.k)}</dt>
             </div>
           ))}

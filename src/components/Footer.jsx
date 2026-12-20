@@ -74,7 +74,7 @@ export default function Footer() {
               <address className="not-italic text-sm text-white/85 space-y-3">
                 <p className="flex gap-2.5"><MapPin size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span>{e.adresse}<br />{e.codePostal} {e.ville}, {e.pays}</span></p>
                 <p className="flex gap-2.5"><Phone size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span><a href={`tel:${e.telephone.replace(/\s/g, '')}`} className="hover:text-[#dcf3b0]">{e.telephone}</a><br /><a href={`tel:${e.mobile.replace(/\s/g, '')}`} className="hover:text-[#dcf3b0]">{e.mobile}</a></span></p>
-                <p className="flex gap-2.5"><Mail size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><a href={`mailto:${e.email}`} className="hover:text-[#dcf3b0] break-all">{e.email}</a></p>
+                <p className="flex gap-2.5"><Mail size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><a href={`mailto:${e.email}`} className="hover:text-[#dcf3b0] [overflow-wrap:anywhere]">{e.email.split('@')[0]}@<wbr />{e.email.split('@')[1]}</a></p>
               </address>
             </div>
 

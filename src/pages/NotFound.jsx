@@ -14,7 +14,7 @@ export default function NotFound() {
   const img = useImage();
   const x = TXT[lang] || TXT.fr;
   return (
-    <section className="min-h-[80vh] flex items-center pt-[var(--header-h)]">
+    <section className="min-h-[80svh] flex items-center pt-[var(--header-h)]">
       <Helmet><title>404 — {x.t}</title><meta name="robots" content="noindex" /></Helmet>
       <div className="wrap text-center">
         <img {...img('petit_pois')} alt="" width={160} height={160} className="mx-auto w-36 float" />

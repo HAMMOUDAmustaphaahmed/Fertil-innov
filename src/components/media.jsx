@@ -33,7 +33,7 @@ export function Slideshow({ slides, className = '', ratio = 'aspect-[16/10]', fi
           <button type="button" onClick={() => go(-1)} aria-label={t('a11y_photo_prec')} className="absolute left-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-fi-dark shadow hover:bg-white"><ChevronLeft size={20} aria-hidden /></button>
           <button type="button" onClick={() => go(1)} aria-label={t('a11y_photo_suiv')} className="absolute right-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-fi-dark shadow hover:bg-white"><ChevronRight size={20} aria-hidden /></button>
           <div className="absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5">
-            {slides.map((_, k) => <button key={k} type="button" onClick={() => setI(k)} aria-label={`Photo ${k + 1}`} aria-current={k === i} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-white' : 'w-1.5 bg-white/55 hover:bg-white/80'}`} />)}
+            {slides.map((_, k) => <button key={k} type="button" onClick={() => setI(k)} aria-label={`Photo ${k + 1}`} aria-current={k === i} className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${k === i ? 'w-5 bg-white' : 'w-1.5 bg-white/55 hover:bg-white/80'}`} />)}
           </div>
         </>
       )}
@@ -48,7 +48,7 @@ export function AvantApres({ pair, avant, apres, alt = '' }) {
       {pair.map((name, k) => (
         <div key={name} className="relative overflow-hidden">
           <img src={imgSrc(name)} alt={`${alt} — ${k ? apres : avant}`} width={800} height={700} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-          <span className={`absolute left-2 top-2 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${k ? 'bg-fi-accent text-fi-deep' : 'bg-fi-deep/80 text-white'}`}>{k ? apres : avant}</span>
+          <span className={`absolute left-2 top-2 rounded-full px-2.5 py-1 text-xs font-semibold ${k ? 'bg-fi-accent text-fi-deep' : 'bg-fi-deep/80 text-white'}`}>{k ? apres : avant}</span>
         </div>
       ))}
     </div>

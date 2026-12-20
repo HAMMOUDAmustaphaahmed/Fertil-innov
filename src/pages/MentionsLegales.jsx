@@ -69,7 +69,7 @@ export default function MentionsLegales() {
           {row(x.forme, A_COMPLETER.forme)}
           {row(x.siret, A_COMPLETER.siret)}
           {row(x.tel, <a href={`tel:${e.telephone.replace(/\s/g, '')}`} className="hover:text-fi-primary">{e.telephone}</a>)}
-          {row(x.email, <a href={`mailto:${e.email}`} className="break-all hover:text-fi-primary">{e.email}</a>)}
+          {row(x.email, <a href={`mailto:${e.email}`} className="hover:text-fi-primary [overflow-wrap:anywhere]">{e.email.split('@')[0]}@<wbr />{e.email.split('@')[1]}</a>)}
           {row(x.direction, direction)}
         </dl>
 

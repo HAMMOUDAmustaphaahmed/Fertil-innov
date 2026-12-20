@@ -85,7 +85,7 @@ function Burger({ open, onClick }) {
       className="xl:hidden relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-fi-dark text-white shadow-leaf transition-transform active:scale-95">
       <span className="sr-only">Menu</span>
       <span aria-hidden className={`absolute h-[2px] w-[18px] rounded-full bg-current transition-transform duration-500 ${open ? 'rotate-45' : '-translate-y-[4px]'}`} style={{ transitionTimingFunction: 'cubic-bezier(.16,1,.3,1)' }} />
-      <span aria-hidden className={`absolute h-[2px] rounded-full bg-current transition-all duration-500 ${open ? 'w-[18px] -rotate-45' : 'w-[12px] translate-x-[3px] translate-y-[4px]'}`} style={{ transitionTimingFunction: 'cubic-bezier(.16,1,.3,1)' }} />
+      <span aria-hidden className={`absolute h-[2px] rounded-full bg-current transition-[width,transform] duration-500 ${open ? 'w-[18px] -rotate-45' : 'w-[12px] translate-x-[3px] translate-y-[4px]'}`} style={{ transitionTimingFunction: 'cubic-bezier(.16,1,.3,1)' }} />
     </button>
   );
 }
@@ -154,7 +154,7 @@ export default function Navbar() {
                 {/* Les deux libellés alternent toutes les 3 s (glissement vertical) ; la largeur reste celle du plus long */}
                 <span aria-hidden className="relative inline-grid overflow-hidden">
                   {[t('nav_bouton'), t('nav_bouton_2')].map((label, i) => (
-                    <span key={i} className={`[grid-area:1/1] transition-all duration-500 ease-[cubic-bezier(.7,0,.2,1)] ${ctaAlt === i ? 'translate-y-0 opacity-100' : (ctaAlt === 1 ? '-translate-y-full' : 'translate-y-full') + ' opacity-0'}`}>{label}</span>
+                    <span key={i} className={`[grid-area:1/1] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.7,0,.2,1)] ${ctaAlt === i ? 'translate-y-0 opacity-100' : (ctaAlt === 1 ? '-translate-y-full' : 'translate-y-full') + ' opacity-0'}`}>{label}</span>
                   ))}
                 </span>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-fi-accent text-fi-deep transition-transform duration-500 group-hover:rotate-45"><ArrowUpRight size={16} aria-hidden /></span>

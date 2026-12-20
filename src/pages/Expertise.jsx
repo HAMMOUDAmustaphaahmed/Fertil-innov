@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, m } from 'framer-motion';
-import { X, ArrowRight, Check } from 'lucide-react';
+import { X, ArrowRight, Check, Sprout } from 'lucide-react';
 import SEO from '../components/SEO';
 import { PageHero } from '../components/ui';
 import { Slideshow, AvantApresSlideshow } from '../components/media';
@@ -46,7 +46,7 @@ export default function Expertise() {
         <div className="wrap grid gap-8 lg:grid-cols-12">
           <aside className="lg:col-span-4 lg:sticky lg:top-28 self-start">
             <div className="reveal card p-6 bg-fi-mint/60">
-              <h2 className="text-display-sm">🌱 {t('activites_sidebar_titre')}</h2>
+              <h2 className="text-display-sm flex items-center gap-2.5"><Sprout size={22} strokeWidth={1.75} className="shrink-0 text-fi-primary" aria-hidden />{t('activites_sidebar_titre')}</h2>
               <ul className="mt-5 space-y-3">
                 {['activites_sidebar_1', 'activites_sidebar_2', 'activites_sidebar_3'].map((k) => <li key={k} className="flex gap-2 text-sm"><Check size={16} className="mt-0.5 shrink-0 text-fi-primary" aria-hidden />{t(k)}</li>)}
               </ul>
