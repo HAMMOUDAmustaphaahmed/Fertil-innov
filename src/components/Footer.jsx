@@ -31,7 +31,7 @@ export default function Footer() {
         <div className={`wrap relative pb-6 ${!onContact ? 'pt-16' : 'pt-48'}`}>
           <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <img {...img('logo_rond')} alt={site.nom} width={240} height={240} className="h-60 w-60 rounded-full bg-white ring-4 ring-white/15 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.45)]" loading="lazy" decoding="async" />
+              <img {...img('logo_rond')} alt={site.nom} width={192} height={192} className="h-48 w-48 rounded-full bg-white ring-4 ring-white/15 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.45)]" loading="lazy" decoding="async" />
               <p className="mt-6 max-w-sm font-display text-xl leading-snug text-white">{t('footer_accroche')}</p>
             </div>
 

@@ -50,8 +50,8 @@ export function PartnersMarquee({ groupe, reverse = false }) {
         <div key={r} className="marquee overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
           <div className={`marquee-track gap-4 ${reverse !== (r % 2 === 1) ? 'reverse' : ''}`} style={{ "--marquee-duration": `${Math.max(40, row.length * 5)}s` }}>
             {[...row, ...row].map((p, i) => (
-              <div key={`${p.id}-${i}`} className="flex h-24 w-44 sm:h-28 sm:w-52 shrink-0 items-center justify-center rounded-2xl bg-white border border-fi-light/70 px-3" aria-hidden={i >= row.length}>
-                <img src={imgSrc(p.image)} alt={p.nom} width={200} height={90} loading="lazy" decoding="async" className="max-h-16 sm:max-h-20 w-auto max-w-full object-contain" />
+              <div key={`${p.id}-${i}`} className="flex h-20 w-36 sm:h-24 sm:w-44 shrink-0 items-center justify-center rounded-2xl bg-white border border-fi-light/70 px-3" aria-hidden={i >= row.length}>
+                <img src={imgSrc(p.image)} alt={p.nom} width={200} height={90} loading="lazy" decoding="async" className="max-h-14 sm:max-h-16 w-auto max-w-full object-contain" />
               </div>
             ))}
           </div>
