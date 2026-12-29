@@ -22,7 +22,7 @@ export const PALETTE_DEFAULT = {
 
 export const IMAGES_DEFAULT = {
   hero: '/images/hero.webp', sol_profil: '/images/sol-profil.webp', petit_pois: '/images/petit-pois.webp',
-  logo: '/images/logo.webp', logo_rond: '/images/logo-pied.webp', contact: '/images/contact.webp',
+  logo: '/images/logo-fertilinnov.webp', logo_rond: '/images/logo-fertilinnov-rond.webp', contact: '/images/contact.webp',
   activite_biofertilisation: '/images/nodules-racines.webp', activite_rehabilitation: '/images/real-versant-revegetalise.webp',
   activite_agriculture: '/images/essai-mais-pots.webp', activite_innovation: '/images/essai-chambre-culture.webp', og: '/images/hero.webp',
 };
