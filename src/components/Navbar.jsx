@@ -132,7 +132,7 @@ export default function Navbar() {
         <div className={`px-2.5 sm:px-4 transition-[padding] duration-500 ${scrolled ? 'pt-1.5' : 'pt-2.5'}`}>
           <div className={`nav-glass pointer-events-auto mx-auto flex max-w-[86rem] items-center justify-between gap-3 rounded-full pl-4 pr-2 sm:pl-5 transition-[height,box-shadow] duration-500 ${scrolled && !open ? 'h-[3.25rem] is-scrolled' : 'h-[3.75rem]'} ${open ? 'is-scrolled' : ''}`}>
             <Link to={p('/')} onClick={onNav(LINKS[0])} className="flex items-center shrink-0" aria-label={site.nom}>
-              <img {...img('logo')} alt={site.nom} width={150} height={52} className="h-9 sm:h-10 w-auto" />
+              <img {...img('logo')} alt={site.nom} width={146} height={120} className="h-9 sm:h-10 w-auto" />
             </Link>
 
             <nav className="hidden xl:flex items-center" aria-label={t('a11y_nav')}>
