@@ -138,6 +138,8 @@ export function useFacts() {
   const n = (l) => (l || []).filter((x) => x.visible !== false).length;
   return { services: n(listes.services), formations: n(listes.formations), partenaires: n(listes.partenaires), realisations: NB_REALISATIONS };
 }
+/** Valeur affichée d'un compteur : au-delà de 30 partenaires, « +30 ». */
+export const factValue = (f, facts) => (f === 'partenaires' && facts[f] > 30 ? { v: 30, prefix: '+' } : { v: facts[f], prefix: '' });
 export const FACTS = [['partenaires', 'chiffres_partenaires'], ['services', 'perf_plantes'], ['formations', 'perf_formations'], ['realisations', 'fait_realisations']];
 
 /** Props <img> pour un emplacement : src configuré + repli sur l'image d'origine si elle ne charge pas. */

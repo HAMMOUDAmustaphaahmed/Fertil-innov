@@ -99,7 +99,7 @@ export default function Expertise() {
                     </ul>
                   </div>
                 )}
-                <Link to={p('/contact')} state={{ subject: 'devis' }} className="mt-6 btn-primary">{t('activites_devis')} <ArrowRight size={16} aria-hidden /></Link>
+                <Link to={p('/contact')} state={{ subject: active.id === 'innovation' ? 'info' : 'devis' }} className="mt-6 btn-primary">{t(active.id === 'innovation' ? 'activites_rd_bouton' : 'activites_devis')} <ArrowRight size={16} aria-hidden /></Link>
               </div>
             </m.div>
           </m.div>

@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import { PageHero, Counter, SectionHeader } from '../components/ui';
 import { useLang } from '../i18n/LangProvider';
-import { useSite, imgSrc, useFacts, FACTS } from '../site/SiteProvider';
+import { useSite, imgSrc, useFacts, FACTS, factValue } from '../site/SiteProvider';
 import { useReveal } from '../hooks/useReveal';
 import MapFrance from '../components/MapFrance';
 import { SITES, SITES_OUTREMER } from '../data/realisations';
@@ -15,7 +15,7 @@ export default function Chiffres() {
   const ref = useReveal();
   const big = [
     // Compteurs tirés du contenu du site (mêmes valeurs que sur l'accueil).
-    ...FACTS.map(([f, k]) => ({ v: facts[f], suffix: '', k })),
+    ...FACTS.filter(([f]) => f !== 'realisations').map(([f, k]) => ({ ...factValue(f, facts), k })),
   ];
   const kpis = [
     // Indicateurs suivis sur chaque projet : aucun pourcentage n'est annoncé, les résultats dépendent du site
@@ -32,10 +32,10 @@ export default function Chiffres() {
       <PageHero variant="data" title={t('chiffres_titre')} text={t('chiffres_texte')} image="/images/sol-profil.webp" />
       <section ref={ref} className="section">
         <div className="wrap">
-          <dl className="grid grid-cols-2 gap-5 md:grid-cols-4">
+          <dl className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             {big.map((b) => (
               <div key={b.k} className="reveal card p-6 text-center">
-                <dd className="font-display text-4xl md:text-5xl font-semibold text-fi-primary"><Counter value={b.v} suffix={b.suffix} /></dd>
+                <dd className="font-display text-4xl md:text-5xl font-semibold text-fi-primary"><Counter value={b.v} prefix={b.prefix} /></dd>
                 <dt className="mt-2 text-sm text-fi-text/70">{t(b.k)}</dt>
               </div>
             ))}

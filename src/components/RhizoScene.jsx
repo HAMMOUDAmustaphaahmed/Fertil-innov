@@ -176,13 +176,18 @@ function build(scale) {
 
   // 4. Hyphes mycorhiziens + nutriments qui y circulent ; colonies bactériennes ; nodules
   phase = [0.62, 0.9];
-  const anchors = { myco: null, bact: null, nod: null, nut: null };
+  const anchors = { myco: null, bact: null, nod: null };
   const far = (p) => Object.values(anchors).every((a) => !a || Math.hypot(a[0] - p[0], a[1] - p[1]) > 0.55);
   roots.forEach((pts, ri) => {
     const tip = pts[pts.length - 1];
     // colonie bactérienne en pointe
     if (ri % 2 === 0) for (let i = 0; i < 45 * scale; i++) push('glow', tip.map((v) => v + rnd(-0.07, 0.07)), Math.random() < 0.6 ? C.mint : C.lime, rnd(9, 16), 1);
-    if (!anchors.bact && ri > 2 && far(tip)) anchors.bact = tip;
+    // étiquette PGPR : haut de la rhizosphère, sur une petite colonie près de la plantule
+    const haut = pts[Math.floor(pts.length * 0.25)];
+    if (!anchors.bact && ri > 2 && far(haut)) {
+      anchors.bact = haut;
+      for (let i = 0; i < 45 * scale; i++) push('glow', haut.map((v) => v + rnd(-0.07, 0.07)), Math.random() < 0.6 ? C.mint : C.lime, rnd(9, 16), 1);
+    }
     // nodules à rhizobium sur quelques racines
     if (ri % 3 === 1) { const n = pts[(pts.length / 2) | 0]; push('glow', n, C.nodule, rnd(34, 44)); if (!anchors.nod && far(n)) anchors.nod = n; }
     // hyphes
@@ -201,7 +206,6 @@ function build(scale) {
         const end = hyp[hyp.length - 1]; const ctrl = hyp[(hyp.length / 2) | 0];
         const nut = [C.N, C.P, C.K][(Math.random() * 3) | 0];
         for (let i = 0; i < 4; i++) push('glow', end, nut, rnd(18, 26), 2, from, ctrl);
-        if (!anchors.nut && ri > 1 && far(ctrl)) anchors.nut = ctrl;
       }
     }
   });
@@ -249,7 +253,6 @@ const LABELS = [
   { key: 'myco', label: 'hero_lbl_myco', dot: 'bg-fi-accent', side: 1 },
   { key: 'bact', label: 'hero_lbl_bact', dot: 'bg-fi-light', side: -1 },
   { key: 'nod', label: 'hero_lbl_nod', dot: 'bg-[#e7a1a8]', side: 1 },
-  { key: 'nut', label: 'hero_lbl_nut', dot: 'bg-[#f2c46d]', side: -1 },
 ];
 // Horizons du profil, repérés sur l'arête avant gauche du bloc (coordonnées locales)
 const HORIZONS = [
@@ -387,12 +390,19 @@ export default function RhizoScene({ api, t = (k) => k }) {
         const w = el.clientWidth; const h = el.clientHeight;
         // Horizons : la lettre reste affichée, le nom se dévoile quand la loupe de lumière passe à proximité
         const [mx, my] = uniforms.uMouse.value; const lens = uniforms.uLens.value;
+        // Un seul nom à la fois, celui du point le plus proche du pointeur : les étiquettes ne se chevauchent jamais
+        let best = null;
+        const propose = (el_, px, py, rayon, force) => {
+          const d = Math.hypot(px, py) / 2;
+          const k = Math.min(1, Math.max(0, 1 - d / rayon) * force * 3.2);
+          show(el_, 0);
+          if (k > 0 && (!best || d < best.d)) best = { el: el_, d, k };
+        };
         HORIZONS.forEach((H, i) => {
           const node = horizons.current[i]; if (!node) return;
           placeAt(node, H.at, alpha * 0.9, w, h);
           // Rayon large et réponse franche : le nom apparaît comme les autres étiquettes dès que la souris survole la zone
-          const near = Math.max(0, 1 - Math.hypot((v3.x - mx) * w, (v3.y - my) * h) / 2 / 260) * Math.max(lens, lensTarget * alpha);
-          show(node.lastChild.firstChild, Math.min(1, near * 3.2));
+          propose(node.lastChild.firstChild, (v3.x - mx) * w, (v3.y - my) * h, 260, Math.max(lens, lensTarget * alpha));
         });
         // Invite « touchez le sol » sous le bloc, jusqu'au premier clic / toucher
         hintAlpha += ((tapped ? 0 : alpha * Math.min(1, Math.max(0, time - 2.2))) - hintAlpha) * 0.08;
@@ -405,9 +415,9 @@ export default function RhizoScene({ api, t = (k) => k }) {
           show(node, alpha);
           // Comme pour les horizons O, A, B, C : le point reste visible, le nom ne s'affiche que quand la souris
           // (ou le doigt) passe à proximité.
-          const near = Math.max(0, 1 - Math.hypot((v3.x - mx) * w, (v3.y - my) * h) / 2 / 170) * Math.max(lens, lensTarget * alpha);
-          show(node.lastChild, Math.min(1, near * 3.2));
+          propose(node.lastChild, (v3.x - mx) * w, (v3.y - my) * h, 170, Math.max(lens, lensTarget * alpha));
         });
+        if (best) show(best.el, best.k);
       };
 
       let progress = 0; let visible = true; let raf = 0; let time = 0; const clock = new THREE.Clock();

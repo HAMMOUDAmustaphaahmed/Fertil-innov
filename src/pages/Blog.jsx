@@ -9,7 +9,7 @@ const fmtDate = (iso, lang) => new Intl.DateTimeFormat({ fr: 'fr-FR', en: 'en-GB
 
 export default function Blog() {
   const { t, L, lang } = useLang();
-  const { listes, nom } = useSite();
+  const { listes, nom, entreprise } = useSite();
   const list = listes.blog.filter((b) => b.visible !== false).sort((a, b) => b.date.localeCompare(a.date));
   const ref = useReveal([list.length]);
   const jsonLd = [{ '@context': 'https://schema.org', '@type': 'Blog', name: t('blog_titre'), blogPost: list.map((b) => ({ '@type': 'BlogPosting', headline: L(b.titre), datePublished: b.date, description: L(b.texte), url: b.lien, author: { '@type': 'Organization', name: nom } })) }];
@@ -31,6 +31,14 @@ export default function Blog() {
             </article>
           ))}
         </div>
+        {entreprise.linkedin && (
+          <div className="wrap">
+            <div className="reveal mt-12 rounded-3xl deep-live text-white grain p-8 md:p-12 flex flex-col md:flex-row md:items-center gap-6">
+              <div className="flex-1"><h2 className="text-display-sm !text-white">{t('blog_suivre_titre')}</h2><p className="mt-2 text-white/75">{t('blog_suivre_texte')}</p></div>
+              <a href={entreprise.linkedin} target="_blank" rel="noreferrer" className="btn-accent shrink-0">{t('blog_suivre_bouton')} <ExternalLink size={16} aria-hidden /></a>
+            </div>
+          </div>
+        )}
       </section>
     </>
   );

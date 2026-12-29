@@ -7,7 +7,7 @@
 import { store } from './store.js';
 import { env } from './env.js';
 import { ENTREPRISE, HORAIRES_SEMAINE } from '../../src/data/infos.js';
-import { SERVICES, ACTIVITES, EXPERTISE, FORMATIONS, FAQ, BLOG, EQUIPE, PARTENAIRES, REALISATIONS, POURQUOI, PROCESSUS, CHIFFRES } from '../../src/data/site.js';
+import { SERVICES, ACTIVITES, EXPERTISE, FORMATIONS, FAQ, BLOG, EQUIPE, PARTENAIRES, PARTENAIRES_REV, REALISATIONS, POURQUOI, PROCESSUS, CHIFFRES } from '../../src/data/site.js';
 
 export const PALETTE_DEFAULT = {
   primary: '#2e7d32', secondary: '#4caf50', accent: '#8bc34a', dark: '#237a45', deep: '#0f2e13',
@@ -74,6 +74,13 @@ export async function getSettings({ fresh = false } = {}) {
   if (!fresh && cache.value && Date.now() - cache.at < TTL) return cache.value;
   let overrides = {};
   try { overrides = (await store().getSettings()) || {}; } catch (e) { console.error('settings', e.message); }
+  // Une liste de partenaires enregistrée avant la révision en cours masquerait la nouvelle : on l'écarte.
+  // (Dès que le propriétaire modifie la liste, elle porte la révision et reprend la priorité.)
+  const liste = overrides.listes?.partenaires;
+  if (liste && !liste.some((p) => p.rev >= PARTENAIRES_REV)) {
+    const { partenaires, ...autres } = overrides.listes;
+    overrides = { ...overrides, listes: autres };
+  }
   const value = deepMerge(DEFAULTS, overrides);
   cache = { at: Date.now(), value };
   return value;

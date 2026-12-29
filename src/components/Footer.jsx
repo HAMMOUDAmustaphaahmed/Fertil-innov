@@ -1,17 +1,12 @@
 // Pied de page : dégradé vert foncé → vert clair avec courbes de niveau, trois colonnes aérées (contact, menu,
-// réseaux), herbe
-// au-dessus de la ligne du copyright. La description commence par la marque taillée dans un profil de sol :
-// des pousses sortent des lettres et se balancent.
+// réseaux), herbe au-dessus de la ligne du copyright.
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, Linkedin, MapPin, Phone, Mail } from 'lucide-react';
-import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from '../lib/gsap';
+import { ScrollTrigger } from '../lib/gsap';
 import { useLang } from '../i18n/LangProvider';
 import { useSite, useImage } from '../site/SiteProvider';
 import { getLenis } from '../hooks/useSmoothScroll';
-
-const MARK = 'Fertil’Innov';
-const SPROUT_ON = [0, 3, 5, 7]; // lettres hautes : F, t, l, I
 
 export default function Footer() {
   const { t, p, path } = useLang();
@@ -27,16 +22,6 @@ export default function Footer() {
   };
   const ref = useRef(null);
   const onContact = path.replace(/\/$/, '') === '/contact';
-  // Description : la marque animée remplace le nom en tête de phrase, le reste suit
-  const descRest = t('footer_description').replace(/^\s*Fertil[’']\s*Innov\s*/i, '');
-  useGSAP(() => {
-    const q = gsap.utils.selector(ref);
-    if (prefersReducedMotion()) return;
-    // La marque sort de terre, puis les pousses germent au sommet des lettres
-    const st = { trigger: q('.f-mark')[0], start: 'top 92%', once: true };
-    gsap.fromTo(q('.f-word'), { yPercent: 45, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.4, ease: 'expo.out', scrollTrigger: st });
-    gsap.fromTo(q('.f-sprout'), { scale: 0 }, { scale: 1, duration: 1.1, ease: 'back.out(2)', stagger: 0.15, delay: 0.6, scrollTrigger: st });
-  }, { scope: ref });
 
   return (
     <div ref={ref} className="mt-8">
@@ -46,33 +31,15 @@ export default function Footer() {
         <div className={`wrap relative pb-6 ${!onContact ? 'pt-16' : 'pt-48'}`}>
           <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <img {...img('logo_rond')} alt={site.nom} width={96} height={96} className="h-24 w-24 rounded-full bg-white object-cover ring-4 ring-white/15 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.45)]" loading="lazy" decoding="async" />
-              {/* La marque animée ouvre la description : lettres taillées dans un profil de sol, pousses */}
-              <p className="mt-6 max-w-sm text-white/80 leading-relaxed">
-                <span aria-hidden className="f-mark relative mb-2 block w-max pt-[0.3em] font-display text-[clamp(2.2rem,4vw,3rem)] font-bold leading-none tracking-tight">
-                  <span className="f-word block whitespace-nowrap">
-                    {[...MARK].map((c, i) => (
-                      <span key={i} className="relative">{c}{SPROUT_ON.includes(i) && (
-                        // Pousse plantée au sommet de la lettre (F, t, l, I)
-                        <svg className="f-sprout pointer-events-none absolute left-1/2 top-[0.24em] w-[0.26em] -translate-x-1/2 -translate-y-full" style={{ '--d': `${-i * 0.6}s` }} viewBox="0 0 40 48" fill="none">
-                          <path d="M20 48 C 20 38, 21 30, 20 20" stroke="#8bc34a" strokeWidth="2.6" strokeLinecap="round" />
-                          <path d="M20 28 C 12 20, 4 22, 2 28 C 8 33, 15 33, 20 28 Z" fill="#7cb342" />
-                          <path d="M20 22 C 28 12, 37 14, 39 20 C 33 26, 25 27, 20 22 Z" fill="#9ccc65" />
-                          <path d="M20 21 C 17 14, 18 8, 20 4 C 22 8, 23 14, 20 21 Z" fill="#aed581" />
-                        </svg>
-                      )}</span>
-                    ))}
-                  </span>
-                </span>
-                <span className="sr-only">{MARK} </span>
-                {descRest}
-              </p>
+              <img {...img('logo_rond')} alt={site.nom} width={160} height={160} className="h-40 w-40 rounded-full bg-white object-cover ring-4 ring-white/15 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.45)]" loading="lazy" decoding="async" />
+              <p className="mt-6 max-w-sm font-display text-xl leading-snug text-white">{t('footer_accroche')}</p>
             </div>
 
             <div className="lg:col-span-3">
               <h3 className="font-display text-white text-base font-semibold mb-5">{t('nav_contact')}</h3>
               <address className="not-italic text-sm text-white/85 space-y-3">
-                <p className="flex gap-2.5"><MapPin size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span>{e.adresse}<br />{e.codePostal} {e.ville}, {e.pays}</span></p>
+                <p className="flex gap-2.5"><MapPin size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span><strong className="block font-semibold text-white">{t('footer_siege')} :</strong>{e.adresse}<br />{e.codePostal} {e.ville}, {e.pays}</span></p>
+                {e.labo && <p className="flex gap-2.5"><MapPin size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span><strong className="block font-semibold text-white">{t('footer_labo')} :</strong>{e.labo.adresse}<br />{e.labo.codePostal} {e.labo.ville}, {e.pays}</span></p>}
                 <p className="flex gap-2.5"><Phone size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><span><a href={`tel:${e.telephone.replace(/\s/g, '')}`} className="hover:text-[#dcf3b0]">{e.telephone}</a><br /><a href={`tel:${e.mobile.replace(/\s/g, '')}`} className="hover:text-[#dcf3b0]">{e.mobile}</a></span></p>
                 <p className="flex gap-2.5"><Mail size={16} className="mt-0.5 shrink-0 text-[#dcf3b0]" aria-hidden /><a href={`mailto:${e.email}`} className="hover:text-[#dcf3b0] [overflow-wrap:anywhere]">{e.email.split('@')[0]}@<wbr />{e.email.split('@')[1]}</a></p>
               </address>

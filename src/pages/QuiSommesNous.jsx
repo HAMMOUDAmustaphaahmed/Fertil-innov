@@ -13,7 +13,7 @@ const PHOTOS = ['real-avinieres-equipe', 'inoculation-pot', 'real-prelevement-so
 // Accès directs : [adresse, clé du libellé, photo]
 const SUITE = [
   ['/expertise', 'nav_expertise', 'nodules-racines'],
-  ['/services', 'nav_services', 'pipette-labo'],
+  ['/services', 'nav_services', 'pipette-labo-hd'],
   ['/realisations', 'nav_realisations', 'real-avinieres-apres'],
 ];
 

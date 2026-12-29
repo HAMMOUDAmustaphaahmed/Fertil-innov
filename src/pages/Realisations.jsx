@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ClipboardCheck } from 'lucide-react';
 import SEO from '../components/SEO';
 import { PageHero } from '../components/ui';
+import ReferenceTerrain from '../components/ReferenceTerrain';
 import { Slideshow, AvantApresSlideshow, VideoFacade } from '../components/media';
 import { useLang } from '../i18n/LangProvider';
 import { useReveal } from '../hooks/useReveal';
@@ -28,8 +29,15 @@ function Projet({ projet, index, flip }) {
       <div className={`lg:col-span-7 space-y-4 ${flip ? 'lg:order-1' : ''}`}>
         {projet.video && <VideoFacade id={projet.video.id} titre={projet.video.titre} poster={projet.video.poster} label={t('real_video')} note={t('real_video_note')} lien={t('real_video_lien')} />}
         {projet.avantApres && <AvantApresSlideshow pairs={projet.avantApres} avant={t('real_avant')} apres={t('real_apres')} alt={L(projet.titre)} className="rounded-3xl" ratio="aspect-[16/8]" />}
-        {slides.length > 0 && <Slideshow slides={slides} className="rounded-3xl" />}
+        {!projet.reference && slides.length > 0 && <Slideshow slides={slides} className="rounded-3xl" />}
       </div>
+      {/* Projet de référence : présentation et vidéo, puis frise et indicateurs, puis les photos */}
+      {projet.reference && (
+        <div className="space-y-6 lg:order-3 lg:col-span-12">
+          <ReferenceTerrain />
+          {slides.length > 0 && <Slideshow slides={slides} className="mx-auto max-w-4xl rounded-3xl" />}
+        </div>
+      )}
     </article>
   );
 }

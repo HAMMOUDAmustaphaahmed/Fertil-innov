@@ -13,7 +13,7 @@ export const ENTREPRISE = {
   pays: 'France',
   telephone: '+33 4 99 62 98 71',
   mobile: '+33 6 38 74 76 69',
-  email: 's.soussou@fertilinnov-environnement.com',
+  email: 'contact@fertilinnov-environnement.com',
   linkedin: 'https://www.linkedin.com/company/fertil-innov-environnement',
   siteUrl: 'https://www.fertilinnov-environnement.com',
   fondation: '2016',

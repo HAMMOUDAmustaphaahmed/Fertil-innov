@@ -11,10 +11,11 @@ export const FAMILLES = [
     projets: [
       {
         id: 'avinieres',
-        titre: T('Ancien site minier : phytostabilisation de haldes aux Avinières (Saint-Laurent-le-Minier)', 'Former mining site: phytostabilisation of tailings at Les Avinières (Saint-Laurent-le-Minier)', 'Antiguo sitio minero: fitoestabilización de escombreras en Les Avinières (Saint-Laurent-le-Minier)'),
+        titre: T('Ancien site minier : phytostabilisation de haldes aux Avinières (Saint-Laurent-le-Minier) ; solutions fondées sur la nature', 'Former mining site: phytostabilisation of tailings at Les Avinières (Saint-Laurent-le-Minier); nature-based solutions', 'Antiguo sitio minero: fitoestabilización de escombreras en Les Avinières (Saint-Laurent-le-Minier); soluciones basadas en la naturaleza'),
         texte: T('Plantes et microorganismes indigènes sélectionnés pour limiter la dispersion des métaux et restaurer un couvert végétal durable sur d’anciennes haldes.', 'Indigenous plants and microorganisms selected to limit the spread of metals and restore lasting plant cover on former tailings.', 'Plantas y microorganismos autóctonos seleccionados para limitar la dispersión de los metales y restaurar una cubierta vegetal duradera en antiguas escombreras.'),
         mission: T('Diagnostic initial ; essais en laboratoire ; essais pilotes, phytostabilisation et suivi après travaux.', 'Initial diagnosis; laboratory trials; pilot trials, phytostabilisation and post-works monitoring.', 'Diagnóstico inicial; ensayos de laboratorio; ensayos piloto, fitoestabilización y seguimiento tras las obras.'),
-        video: { id: '2zJH_-C7jjs', titre: 'ADEME — Projet Saint-Laurent-le-Minier (2023)', poster: 'real-avinieres-apres' },
+        video: { id: '2zJH_-C7jjs', titre: 'ADEME — Projet Saint-Laurent-le-Minier (2023)', poster: 'video-avinieres' },
+        reference: true,
         photos: [
           { image: 'real-avinieres-parcelles', legende: T('Parcelles d’essai sur les haldes', 'Trial plots on the tailings', 'Parcelas de ensayo en las escombreras') },
           { image: 'real-avinieres-chantier', legende: T('Préparation du site', 'Site preparation', 'Preparación del sitio') },
@@ -29,8 +30,8 @@ export const FAMILLES = [
         titre: T('Revégétalisation de carrières', 'Quarry revegetation', 'Revegetación de canteras'),
         texte: T('Création de technosols fertiles et inoculation microbienne pour accélérer l’installation d’une végétation pérenne.', 'Creation of fertile technosols and microbial inoculation to speed up the establishment of lasting vegetation.', 'Creación de tecnosuelos fértiles e inoculación microbiana para acelerar la implantación de una vegetación perenne.'),
         mission: T('Diagnostic initial ; essais en laboratoire, revégétalisation et suivi après réhabilitation.', 'Initial diagnosis; laboratory trials, revegetation and post-rehabilitation monitoring.', 'Diagnóstico inicial; ensayos de laboratorio, revegetación y seguimiento tras la rehabilitación.'),
-        avantApres: [['carriere-1-avant', 'carriere-1-apres'], ['carriere-2-avant', 'carriere-2-apres'], ['carriere-3-avant', 'carriere-3-apres']],
-        photos: [{ image: 'real-versant-revegetalise', legende: T('Versant revégétalisé', 'Revegetated slope', 'Ladera revegetada') }],
+        avantApres: [['carriere-1-avant-hd', 'carriere-1-apres-hd'], ['carriere-2-avant-hd', 'carriere-2-apres-hd'], ['carriere-3-avant-hd', 'carriere-3-apres-hd']],
+        photos: [],
       },
     ],
   },
@@ -43,15 +44,16 @@ export const FAMILLES = [
         titre: T('Analyses agropédologiques et profils culturaux', 'Agro-pedological analyses and soil profiles', 'Análisis agroedafológicos y perfiles de cultivo'),
         texte: T('Diagnostic de la fertilité et de la structure des sols pour adapter la fertilisation et le suivi de chaque parcelle.', 'Diagnosis of soil fertility and structure to adapt fertilisation and monitoring to each plot.', 'Diagnóstico de la fertilidad y de la estructura de los suelos para adaptar la fertilización y el seguimiento de cada parcela.'),
         photos: [
+          { image: 'profil-cultural-fosse', legende: T('Profil cultural', 'Soil profile', 'Perfil de cultivo') },
           { image: 'profil-cultural', legende: T('Profil cultural', 'Soil profile', 'Perfil de cultivo') },
           { image: 'real-prelevement-sol', legende: T('Prélèvement de sol', 'Soil sampling', 'Toma de muestras de suelo') },
         ],
       },
       {
         id: 'essais-serre',
-        titre: T('Essais en serre : efficacité d’un biostimulant', 'Greenhouse trials: effectiveness of a biostimulant', 'Ensayos en invernadero: eficacia de un bioestimulante'),
-        texte: T('Suivi de l’effet d’un produit sur la croissance des plantes et sur la vie du sol, en conditions contrôlées.', 'Tracking the effect of a product on plant growth and soil life, under controlled conditions.', 'Seguimiento del efecto de un producto en el crecimiento de las plantas y en la vida del suelo, en condiciones controladas.'),
-        mission: T('Essais en laboratoire, suivi de l’évolution de la qualité du sol.', 'Laboratory trials, monitoring of changes in soil quality.', 'Ensayos de laboratorio, seguimiento de la evolución de la calidad del suelo.'),
+        titre: T('Efficacité d’un biostimulant', 'Effectiveness of a biostimulant', 'Eficacia de un bioestimulante'),
+        texte: T('Suivi de l’effet d’un produit sur la croissance des végétaux en conditions contrôlées et au champ.', 'Tracking the effect of a product on plant growth under controlled conditions and in the field.', 'Seguimiento del efecto de un producto en el crecimiento vegetal en condiciones controladas y en campo.'),
+        mission: T('Suivi de la croissance des végétaux et de l’évolution de la qualité du sol.', 'Monitoring of plant growth and of changes in soil quality.', 'Seguimiento del crecimiento vegetal y de la evolución de la calidad del suelo.'),
         photos: [
           { image: 'essai-serre-plateaux', legende: T('Essais en serre', 'Greenhouse trials', 'Ensayos en invernadero') },
           { image: 'essai-mais-pots', legende: T('Essai sur maïs', 'Maize trial', 'Ensayo en maíz') },

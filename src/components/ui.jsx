@@ -42,14 +42,15 @@ export function PartnersMarquee({ groupe, reverse = false }) {
   const { listes } = useSite();
   const list = listes.partenaires.filter((p) => p.visible !== false && (!groupe || (p.groupe || 'partenaire') === groupe));
   if (!list.length) return null;
-  const rows = [list];
+  // Une rangée par valeur de `rangee` (les logos sans rangée vont sur la première)
+  const rows = [1, 2].map((n) => list.filter((p) => (p.rangee === 2 ? 2 : 1) === n)).filter((r) => r.length);
   return (
     <div className="space-y-4">
       {rows.map((row, r) => (
         <div key={r} className="marquee overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-          <div className={`marquee-track gap-4 ${reverse ? 'reverse' : ''}`} style={{ "--marquee-duration": `${Math.max(40, row.length * 5)}s` }}>
+          <div className={`marquee-track gap-4 ${reverse !== (r % 2 === 1) ? 'reverse' : ''}`} style={{ "--marquee-duration": `${Math.max(40, row.length * 5)}s` }}>
             {[...row, ...row].map((p, i) => (
-              <div key={`${p.id}-${i}`} className="flex h-28 w-52 sm:h-32 sm:w-60 shrink-0 items-center justify-center rounded-2xl bg-white border border-fi-light/70 px-6" aria-hidden={i >= row.length}>
+              <div key={`${p.id}-${i}`} className="flex h-28 w-52 sm:h-32 sm:w-60 shrink-0 items-center justify-center rounded-2xl bg-white border border-fi-light/70 px-3" aria-hidden={i >= row.length}>
                 <img src={imgSrc(p.image)} alt={p.nom} width={200} height={90} loading="lazy" decoding="async" className="max-h-20 sm:max-h-24 w-auto max-w-full object-contain" />
               </div>
             ))}

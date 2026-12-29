@@ -4,10 +4,14 @@ import SEO from '../components/SEO';
 import { useLang } from '../i18n/LangProvider';
 import { useSite } from '../site/SiteProvider';
 
-const A_COMPLETER = { forme: '', siret: '', hebergeur: '' };
+const SIRET = '819 032 145 00024 · RCS Montpellier B 819 032 145';
+// Hébergeur définitif pas encore choisi : à renseigner avant la mise en ligne officielle.
+const A_COMPLETER = { hebergeur: '' };
 
 const TXT = {
   fr: {
+    formeTxt: 'Société par Actions Simplifiée Unipersonnelle (SASU), capital de 30 000 €', labo: 'Laboratoire', liens: 'Liens vers d’autres sites',
+    liensTxt: 'Ce site contient des liens vers des sites extérieurs (partenaires, publications, réseaux sociaux). Fertil’Innov Environnement n’est pas responsable de leur contenu ni de leurs pratiques en matière de données personnelles.',
     editeur: 'Éditeur du site', forme: 'Forme juridique et capital', siret: 'SIRET / RCS', siege: 'Siège social', tel: 'Téléphone', email: 'Email',
     direction: 'Directrice de la publication', hebergement: 'Hébergement', vide: 'à compléter',
     pi: 'Propriété intellectuelle', piTxt: 'Les textes, photographies, illustrations et le logo de ce site sont la propriété de {nom} ou de ses partenaires. Toute reproduction, même partielle, est soumise à autorisation préalable.',
@@ -20,6 +24,8 @@ const TXT = {
     photos: 'Crédits photographiques', photosTxt: 'Photographies de terrain et de laboratoire : © {nom}.',
   },
   en: {
+    formeTxt: 'French single-shareholder simplified joint-stock company (SASU), share capital €30,000', labo: 'Laboratory', liens: 'Links to other websites',
+    liensTxt: 'This site contains links to external websites (partners, publications, social networks). Fertil’Innov Environnement is not responsible for their content or for their personal data practices.',
     editeur: 'Website publisher', forme: 'Legal form and share capital', siret: 'Company registration (SIRET / RCS)', siege: 'Registered office', tel: 'Phone', email: 'Email',
     direction: 'Publication director', hebergement: 'Hosting', vide: 'to be completed',
     pi: 'Intellectual property', piTxt: 'The texts, photographs, illustrations and logo on this site are the property of {nom} or its partners. Any reproduction, even partial, requires prior permission.',
@@ -32,6 +38,8 @@ const TXT = {
     photos: 'Photo credits', photosTxt: 'Field and laboratory photographs: © {nom}.',
   },
   es: {
+    formeTxt: 'Sociedad por acciones simplificada unipersonal francesa (SASU), capital de 30 000 €', labo: 'Laboratorio', liens: 'Enlaces a otros sitios',
+    liensTxt: 'Este sitio contiene enlaces a sitios externos (socios, publicaciones, redes sociales). Fertil’Innov Environnement no se responsabiliza de su contenido ni de sus prácticas en materia de datos personales.',
     editeur: 'Editor del sitio', forme: 'Forma jurídica y capital', siret: 'Registro mercantil (SIRET / RCS)', siege: 'Sede social', tel: 'Teléfono', email: 'Correo electrónico',
     direction: 'Directora de la publicación', hebergement: 'Alojamiento', vide: 'por completar',
     pi: 'Propiedad intelectual', piTxt: 'Los textos, fotografías, ilustraciones y el logotipo de este sitio son propiedad de {nom} o de sus socios. Toda reproducción, incluso parcial, requiere autorización previa.',
@@ -66,8 +74,9 @@ export default function MentionsLegales() {
         <h2 className="mt-12 text-display-sm">{x.editeur}</h2>
         <dl className="mt-4">
           {row(nom, `${e.adresse}, ${e.codePostal} ${e.ville}, ${e.pays}`)}
-          {row(x.forme, A_COMPLETER.forme)}
-          {row(x.siret, A_COMPLETER.siret)}
+          {e.labo && row(x.labo, `${e.labo.adresse}, ${e.labo.codePostal} ${e.labo.ville}, ${e.pays}`)}
+          {row(x.forme, x.formeTxt)}
+          {row(x.siret, SIRET)}
           {row(x.tel, <a href={`tel:${e.telephone.replace(/\s/g, '')}`} className="hover:text-fi-primary">{e.telephone}</a>)}
           {row(x.email, <a href={`mailto:${e.email}`} className="hover:text-fi-primary [overflow-wrap:anywhere]">{e.email.split('@')[0]}@<wbr />{e.email.split('@')[1]}</a>)}
           {row(x.direction, direction)}
@@ -78,6 +87,9 @@ export default function MentionsLegales() {
 
         <h2 className="mt-12 text-display-sm">{x.pi}</h2>
         <p className="mt-4 text-justify leading-relaxed text-fi-text/80">{fill(x.piTxt)}</p>
+
+        <h2 className="mt-12 text-display-sm">{x.liens}</h2>
+        <p className="mt-4 text-justify leading-relaxed text-fi-text/80">{x.liensTxt}</p>
 
         <h2 className="mt-12 text-display-sm">{x.donnees}</h2>
         <ul className="mt-4 space-y-3 text-justify leading-relaxed text-fi-text/80">{x.donneesTxt.map((s, i) => <li key={i}>{fill(s)}</li>)}</ul>

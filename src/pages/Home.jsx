@@ -7,7 +7,7 @@ import Hero from '../components/HeroMicroscope';
 import MicroCanvas from '../components/MicroCanvas';
 import { SectionHeader, Counter, PartnersMarquee } from '../components/ui';
 import { useLang } from '../i18n/LangProvider';
-import { useSite, useImage, imgSrc, useFacts, FACTS } from '../site/SiteProvider';
+import { useSite, useImage, imgSrc, useFacts, FACTS, factValue } from '../site/SiteProvider';
 import { useReveal } from '../hooks/useReveal';
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from '../lib/gsap';
 import { openPois, teasePois } from '../lib/pois';
@@ -209,7 +209,7 @@ function Realisations() {
 
   const counters = [
     // Compteurs tirés du contenu du site : identiques sur toutes les pages, vérifiables par le visiteur.
-    ...FACTS.map(([f, k]) => ({ v: facts[f], suffix: '', k })),
+    ...FACTS.map(([f, k]) => ({ ...factValue(f, facts), suffix: '', k })),
   ];
 
   return (
@@ -288,80 +288,11 @@ function Realisations() {
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.75rem] bg-white/10 md:grid-cols-4">
           {counters.map((c) => (
             <div key={c.k} className="reveal bg-fi-deep p-6 md:p-8">
-              <dd className="font-display text-5xl md:text-6xl font-semibold text-white tabular-nums"><Counter value={c.v} suffix={c.suffix} /></dd>
+              <dd className="font-display text-5xl md:text-6xl font-semibold text-white tabular-nums"><Counter value={c.v} prefix={c.prefix} suffix={c.suffix} /></dd>
               <dt className="mt-2 text-sm text-white/65">{t(c.k)}</dt>
             </div>
           ))}
         </dl>
-      </div>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Référence de terrain : la phytostabilisation des haldes des Avinières. Frise des phases (2018 → 2026),
-// indicateurs suivis, photo du site. Lien vers la réalisation détaillée.
-// ---------------------------------------------------------------------------
-const REF_DEBUT = 2018; const REF_FIN = 2026;
-function Performance() {
-  const { t, p } = useLang();
-  const ref = useRef(null);
-  useReveal([], ref);
-  useGSAP(() => {
-    const q = gsap.utils.selector(ref);
-    if (prefersReducedMotion()) return;
-    q('[data-bar]').forEach((b) => gsap.fromTo(b, { width: '0%' }, { width: b.dataset.bar, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: b, start: 'top 94%', once: true } }));
-  }, { scope: ref });
-  // Position et largeur de chaque phase sur la frise (années entières, bornes incluses)
-  const span = REF_FIN - REF_DEBUT + 1;
-  const phases = [
-    { l: t('perf_ref_0'), a: 2018, b: 2018 }, { l: t('perf_ref_1'), a: 2019, b: 2021 },
-    { l: t('perf_ref_2'), a: 2022, b: 2022 }, { l: t('perf_ref_3'), a: 2022, b: 2026 },
-  ].map((o) => ({ ...o, d: o.a === o.b ? `${o.a}` : `${o.a} – ${o.b}`, from: ((o.a - REF_DEBUT) / span) * 100, w: ((o.b - o.a + 1) / span) * 100 }));
-
-  return (
-    <section ref={ref} className="section">
-      <div className="wrap">
-        <p className="reveal kicker">{t('perf_kicker')}</p>
-        <h2 className="reveal mt-2 max-w-4xl text-display-md">{t('perf_titre')}</h2>
-        <div className="reveal relative mt-12 overflow-hidden rounded-[2rem] bg-fi-deep text-white">
-          <div aria-hidden className="pointer-events-none absolute inset-0"><div className="grain h-full" /></div>
-          <div className="relative grid lg:grid-cols-3">
-            {/* Le projet : phases et méthode */}
-            <div className="p-6 md:p-10">
-              <p className="kicker !text-fi-accent flex items-center gap-2"><Icon name="target" size="h-5 w-5" /> {t('perf_objectifs')}</p>
-              <p className="mt-5 font-display text-2xl font-semibold leading-tight">{t('perf_ref_titre')}</p>
-              <p className="mt-1 text-sm text-white/65">{t('perf_ref_lieu')}</p>
-              <div className="mt-6 space-y-4">
-                {phases.map((o) => (
-                  <div key={o.l}>
-                    <div className="flex justify-between gap-3 text-sm"><span className="text-white/85">{o.l}</span><span className="shrink-0 tabular-nums text-white/60">{o.d}</span></div>
-                    <div className="mt-1.5 h-2 rounded-full bg-white/10 overflow-hidden"><div data-bar={`${o.w}%`} className="h-full rounded-full bg-gradient-to-r from-fi-secondary to-fi-accent" style={{ marginLeft: `${o.from}%`, width: `${o.w}%` }} /></div>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-5 text-sm leading-relaxed text-white/75">{t('perf_ref_methode')}</p>
-            </div>
-            {/* Indicateurs suivis sur le site */}
-            <div className="border-t border-white/10 p-6 md:p-10 lg:border-l lg:border-t-0">
-              <p className="kicker !text-fi-accent flex items-center gap-2"><Icon name="globe" size="h-5 w-5" /> {t('perf_carbone')}</p>
-              <ul className="mt-5 space-y-4">
-                {[1, 2, 3, 4].map((n) => (
-                  <li key={n} className="flex gap-3">
-                    <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fi-accent" />
-                    <div><p className="font-display text-lg font-semibold leading-tight">{t(`perf_ind_${n}`)}</p><p className="mt-0.5 text-sm text-white/65">{t(`perf_ind_${n}_note`)}</p></div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {/* Photo du site + lien vers la réalisation */}
-            <Link to={`${p('/realisations')}#avinieres`} className="group relative block min-h-[18rem] overflow-hidden lg:min-h-0">
-              <img src={imgSrc('real-avinieres-apres')} alt={t('perf_ref_titre')} width={800} height={600} loading="lazy" decoding="async" data-fx-off className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-              <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-              <span className="absolute inset-x-5 bottom-5 inline-flex items-center gap-2 text-sm font-semibold text-white">{t('perf_ref_lien')} <ArrowUpRight size={16} aria-hidden /></span>
-            </Link>
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -502,7 +433,6 @@ export default function Home() {
       <Services />
       <Process />
       <Realisations />
-      <Performance />
       <Partenaires />
       <PoisSection />
       <BlogTeaser />

@@ -37,7 +37,7 @@ export default function Equipe() {
                   <h2 className="font-display text-lg font-semibold text-fi-dark">{m.nom}</h2>
                   <p className="text-sm font-medium text-fi-primary">{L(m.role)}</p>
                   <p className="mt-2 text-sm text-fi-text/70 leading-relaxed">{L(m.texte)}</p>
-                  {entreprise.linkedin && <a href={entreprise.linkedin} target="_blank" rel="noreferrer" aria-label={`LinkedIn — ${m.nom}`} className="mt-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-fi-mint text-fi-dark hover:bg-fi-primary hover:text-white transition-colors"><Linkedin size={16} /></a>}
+                  {m.linkedin !== false && (m.linkedin || entreprise.linkedin) && <a href={m.linkedin || entreprise.linkedin} target="_blank" rel="noreferrer" aria-label={`LinkedIn — ${m.nom}`} className="mt-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-fi-mint text-fi-dark hover:bg-fi-primary hover:text-white transition-colors"><Linkedin size={16} /></a>}
                 </div>
               </li>
             ))}
