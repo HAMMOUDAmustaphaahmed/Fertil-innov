@@ -30,7 +30,7 @@ export const IMAGE_SLOTS = {
   sol_profil: { label: 'Accueil — image « notre processus » (coupe de sol)', page: 'Accueil', defaut: '/images/sol-profil.webp' },
   petit_pois: { label: 'Mascotte Petit Pois (chat et section assistant)', page: 'Global', defaut: '/images/petit-pois.webp' },
   logo: { label: 'Logo du header', page: 'Global', defaut: '/images/logo.webp' },
-  logo_rond: { label: 'Logo rond du pied de page', page: 'Global', defaut: '/images/logo-rond.webp' },
+  logo_rond: { label: 'Logo du pied de page', page: 'Global', defaut: '/images/logo-pied.webp' },
   contact: { label: 'Bandeau de la page Contact', page: 'Contact', defaut: '/images/contact.webp' },
   activite_biofertilisation: { label: 'Expertise « Biofertilisation intelligente »', page: 'Expertise', defaut: '/images/nodules-racines.webp' },
   activite_rehabilitation: { label: 'Expertise « Réhabilitation écologique »', page: 'Expertise', defaut: '/images/real-versant-revegetalise.webp' },

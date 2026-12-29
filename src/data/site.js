@@ -219,7 +219,7 @@ export const EQUIPE = [
 // `groupe` : 'partenaire' (recherche, institutions, réseaux) ou 'client' (ceux qui nous font confiance).
 // `rangee` : ligne du bandeau des clients (2 = semences et agrofourniture). `rev` : révision de cette liste ;
 // une liste enregistrée en base avant cette révision est ignorée (voir api/_lib/settings.js).
-export const PARTENAIRES_REV = 2;
+export const PARTENAIRES_REV = 3;
 // [identifiant, nom, logo] ; les identifiants existants ne changent pas.
 const PARTENAIRES_SCIENTIFIQUES = [
   ['p6', 'CIRAD', 'cirad'], ['p3', 'IRD', 'ird'], ['p5', 'INRAE', 'inrae'], ['p4', 'L’Institut Agro', 'institut-agro'], ['p7', 'Université de Montpellier', 'universite-montpellier'],
@@ -231,11 +231,11 @@ const PARTENAIRES_SCIENTIFIQUES = [
 const CLIENTS = [
   [
     ['p22', 'ADEME', 'ademe'], ['p25', 'BRGM', 'brgm'], ['p28', 'Rio Tinto', 'rio-tinto'], ['p31', 'SNCF', 'sncf'], ['p32', 'Serea', 'serea'], ['p33', 'Antea Group', 'antea'],
-    ['p34', 'Ginger Burgeap', 'ginger-burgeap'], ['p35', 'Neo-Eco', 'neo-eco'], ['p36', 'Bureau Veritas', 'bureau-veritas'], ['p27', 'Lhoist', 'lhoist'], ['p30', 'Vicat', 'vicat'],
+    ['p34', 'Ginger Burgeap', 'ginger-burgeap'], ['p35', 'Neo-Eco', 'neo-eco'], ['p36', 'Bureau Veritas', 'bureau-veritas'],
   ],
   [
     ['p23', 'BASF', 'basf'], ['p24', 'Bayer', 'bayer'], ['p26', 'Lallemand', 'lallemand'], ['p37', 'Staphyt', 'staphyt'], ['p38', 'HM Clause', 'hm-clause'],
-    ['p39', 'Vilmorin Mikado', 'vilmorin-mikado'], ['p40', 'Vertal', 'vertal'], ['p41', 'Lidea', 'lidea'], ['p42', 'Aegilops', 'aegilops'], ['p29', 'Terres Inovia', 'terres-inovia'],
+    ['p39', 'Vilmorin Mikado', 'vilmorin-mikado'], ['p40', 'Vertal', 'vertal'], ['p41', 'Lidea', 'lidea'], ['p42', 'Aegilops', 'aegilops'],
   ],
 ];
 const logo = (groupe, rangee) => ([id, nom, fichier]) => ({ id, nom, groupe, rangee, image: `logo-${fichier}`, rev: PARTENAIRES_REV, visible: true });
