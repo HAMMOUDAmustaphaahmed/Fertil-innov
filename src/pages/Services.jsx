@@ -16,6 +16,8 @@ import { PageHero } from '../components/ui';
 import { useLang } from '../i18n/LangProvider';
 import { useSite } from '../site/SiteProvider';
 import { openPois } from '../lib/pois';
+import { Slideshow } from '../components/media';
+import { SERVICE_PHOTOS } from '../data/site';
 
 export default function Services() {
   const { t, p, L, lang } = useLang();
@@ -74,6 +76,7 @@ export default function Services() {
                   </li>
                 ))}
               </ul>
+              {SERVICE_PHOTOS[active.id] && <Slideshow className="mt-8 rounded-3xl" slides={SERVICE_PHOTOS[active.id].map((ph) => ({ image: ph.image, alt: L(ph.legende), legende: L(ph.legende) }))} />}
             </div>
             <aside className="lg:col-span-5 lg:sticky lg:top-28 self-start space-y-5">
               {active.stats?.length > 0 && <dl className={`grid gap-4 ${active.stats.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>

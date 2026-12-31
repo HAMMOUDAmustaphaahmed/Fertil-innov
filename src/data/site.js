@@ -93,7 +93,7 @@ export const ACTIVITES = [
   },
   {
     id: 'rehabilitation', image: 'real-versant-revegetalise',
-    avantApres: [['carriere-1-avant-hd', 'carriere-1-apres-hd'], ['carriere-2-avant-hd', 'carriere-2-apres-hd'], ['carriere-3-avant-hd', 'carriere-3-apres-hd']],
+    avantApres: [['carriere-1-avant-hd', 'carriere-1-apres-hd'], ['carriere-2-avant-hd', 'carriere-2-apres-hd'], ['carriere-4-avant-hd', 'carriere-4-apres-hd']],
     titre: T('Réhabilitation écologique', 'Ecological rehabilitation', 'Rehabilitación ecológica'),
     points: [T('Sites et sols pollués', 'Polluted sites and soils', 'Sitios y suelos contaminados'), T('Sites d’extraction de granulats (carrières)', 'Aggregate extraction sites (quarries)', 'Sitios de extracción de áridos (canteras)'), T('Sites urbains et périurbains', 'Urban and peri-urban sites', 'Sitios urbanos y periurbanos')],
     sousTitre: T('Intervention en milieux anthropisés', 'Working in anthropised environments', 'Intervención en medios antropizados'),
@@ -214,6 +214,23 @@ export const EQUIPE = [
 ];
 
 // ---------------------------------------------------------------------------
+// Photos de laboratoire des services (page Services), par identifiant de service. Seuls les services de laboratoire
+// en ont : ces photos (microbiologie, mycorhization, nodules) n'illustrent ni le diagnostic de terrain ni le phytomanagement.
+export const SERVICE_PHOTOS = {
+  microbiologie: [
+    { image: 'labo-colonie-bacterienne', legende: T('Isolement d’une souche bactérienne', 'Isolating a bacterial strain', 'Aislamiento de una cepa bacteriana') },
+    { image: 'petri-boites', legende: T('Cultures de microorganismes sur milieux sélectifs', 'Microorganism cultures on selective media', 'Cultivos de microorganismos en medios selectivos') },
+    { image: 'labo-pipette-multicanaux', legende: T('Préparation des échantillons pour l’analyse', 'Preparing samples for analysis', 'Preparación de las muestras para el análisis') },
+    { image: 'nodules-racines-gros-plan', legende: T('Nodules fixateurs d’azote sur des racines', 'Nitrogen-fixing nodules on roots', 'Nódulos fijadores de nitrógeno en raíces') },
+  ],
+  biosolutions: [
+    { image: 'petri-fluorescence', legende: T('Dénombrement de bactéries sous lumière UV', 'Counting bacteria under UV light', 'Recuento de bacterias bajo luz UV') },
+    { image: 'labo-coloration-racines', legende: T('Coloration des racines pour mesurer la mycorhization', 'Staining roots to measure mycorrhization', 'Tinción de raíces para medir la micorrización') },
+    { image: 'nodules-ronds-hd', legende: T('Nodules observés à la loupe', 'Nodules seen under the stereo microscope', 'Nódulos observados con lupa') },
+    { image: 'nodules-loupe-hd', legende: T('Nodules sur une racine, à la loupe', 'Nodules on a root, under the stereo microscope', 'Nódulos en una raíz, con lupa') },
+  ],
+};
+
 // Partenaires (logos public/images/logo-*.webp, rognés et ramenés à la même surface visuelle sur une toile 480 × 240)
 // ---------------------------------------------------------------------------
 // `groupe` : 'partenaire' (recherche, institutions, réseaux) ou 'client' (ceux qui nous font confiance).

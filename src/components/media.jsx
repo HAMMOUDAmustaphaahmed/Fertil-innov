@@ -24,7 +24,9 @@ export function Slideshow({ slides, className = '', ratio = 'aspect-[16/10]', fi
     <figure data-fx-off className={`relative overflow-hidden bg-fi-deep ${ratio} ${className}`} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
       {slides.map((s, k) => (
         <div key={k} aria-hidden={k !== i} className={`absolute inset-0 transition-opacity duration-700 ${k === i ? 'opacity-100' : 'opacity-0'}`}>
-          {s.node || <img src={imgSrc(s.image)} alt={s.alt || s.legende || ''} width={1600} height={1000} loading={k ? 'lazy' : 'eager'} decoding="async" className={`h-full w-full ${fit}`} />}
+          {s.node || (s.video && k === i
+            ? <video src={`/videos/${s.video}.mp4`} poster={imgSrc(s.image)} aria-label={s.alt || s.legende || ''} muted loop playsInline autoPlay preload="none" className="h-full w-full object-cover" />
+            : <img src={imgSrc(s.image)} alt={s.alt || s.legende || ''} width={1600} height={1000} loading={k ? 'lazy' : 'eager'} decoding="async" className={`h-full w-full ${s.fit || fit}`} />)}
         </div>
       ))}
       {slides[i]?.legende && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-4 pb-8 pt-10 text-sm font-medium text-white">{slides[i].legende}</figcaption>}

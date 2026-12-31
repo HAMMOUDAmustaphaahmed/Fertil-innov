@@ -20,8 +20,8 @@ const LINKS = [
   { to: '/services', key: 'nav_services' },
   { to: '/equipe', key: 'nav_equipe' },
   { to: '/realisations', key: 'nav_realisations' },
-  { to: '/formations', key: 'nav_formations' },
   { to: '/chiffres', key: 'nav_chiffres' },
+  { to: '/formations', key: 'nav_formations' },
   { to: '/blog', key: 'nav_blog' },
   { to: '/faq', key: 'nav_faq' },
 ];

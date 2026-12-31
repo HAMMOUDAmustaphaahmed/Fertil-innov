@@ -1,18 +1,19 @@
 // Page « Nos réalisations » : trois familles (réhabilitation écologique, agriculture régénérative, innovation
 // continue). Chaque projet : un texte court, la mission, et ses photos (diaporama), avant / après ou vidéo.
 import { Link } from 'react-router-dom';
-import { ArrowRight, ClipboardCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ClipboardCheck } from 'lucide-react';
 import SEO from '../components/SEO';
 import { PageHero } from '../components/ui';
 import ReferenceTerrain from '../components/ReferenceTerrain';
 import { Slideshow, AvantApresSlideshow, VideoFacade } from '../components/media';
 import { useLang } from '../i18n/LangProvider';
 import { useReveal } from '../hooks/useReveal';
+import { imgSrc } from '../site/SiteProvider';
 import { FAMILLES, RECHERCHE } from '../data/realisations';
 
 function Projet({ projet, index, flip }) {
   const { t, L } = useLang();
-  const slides = (projet.photos || []).map((ph) => ({ image: ph.image, alt: L(ph.legende), legende: L(ph.legende) }));
+  const slides = (projet.photos || []).map((ph) => ({ image: ph.image, video: ph.video, fit: ph.fit, alt: L(ph.legende), legende: L(ph.legende) }));
   return (
     <article id={projet.id} className="reveal scroll-mt-28 grid gap-8 lg:grid-cols-12 lg:items-start">
       <div className={`lg:col-span-5 ${flip ? 'lg:order-2' : ''}`}>
@@ -42,6 +43,37 @@ function Projet({ projet, index, flip }) {
   );
 }
 
+/** Projet de recherche collaboratif : période, texte, financement, partenaires, liens ; logo et photos s'il y en a. */
+function ProjetRecherche({ projet }) {
+  const { t, L } = useLang();
+  const slides = (projet.photos || []).map((ph) => ({ image: ph.image, video: ph.video, fit: ph.fit, alt: L(ph.legende), legende: L(ph.legende) }));
+  const media = slides.length > 0;
+  return (
+    <li id={projet.id} className={`reveal scroll-mt-28 rounded-3xl border border-fi-light bg-white p-6 md:p-8 ${media ? 'lg:col-span-2 grid gap-8 lg:grid-cols-12 lg:items-center' : ''}`}>
+      <div className={media ? 'lg:col-span-6' : ''}>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-fi-primary tabular-nums">{projet.periode}</p>
+            <h3 className="mt-1 font-display text-2xl font-semibold text-fi-dark">{projet.nom}</h3>
+          </div>
+          {projet.logo && <img src={imgSrc(projet.logo)} alt={`Logo ${projet.nom}`} width={240} height={96} loading="lazy" decoding="async" className="h-16 w-auto max-w-[45%] shrink-0 rounded-xl object-contain" />}
+        </div>
+        {projet.texte && <p className="mt-4 leading-relaxed text-fi-text/80">{L(projet.texte)}</p>}
+        <dl className="mt-5 space-y-3 text-sm">
+          <div><dt className="font-semibold text-fi-dark">{t('real_financement')}</dt><dd className="mt-0.5 text-fi-text/75">{projet.financement}</dd></div>
+          <div><dt className="font-semibold text-fi-dark">{t('real_partenariat')}</dt><dd className="mt-0.5 leading-relaxed text-fi-text/75">{projet.partenaires}</dd></div>
+        </dl>
+        {projet.liens && (
+          <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+            {projet.liens.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-fi-primary underline-offset-4 hover:underline">{L(l.label)} <ArrowUpRight size={15} aria-hidden /></a>)}
+          </p>
+        )}
+      </div>
+      {media && <div className="lg:col-span-6"><Slideshow slides={slides} className="rounded-2xl" /></div>}
+    </li>
+  );
+}
+
 export default function Realisations() {
   const { t, p, L } = useLang();
   const ref = useReveal();
@@ -55,6 +87,12 @@ export default function Realisations() {
       </PageHero>
 
       <div ref={ref}>
+        <section className="pt-16 md:pt-20">
+          <div className="wrap reveal max-w-4xl">
+            <h2 className="text-display-md">{t('real_intro_titre')}</h2>
+            <p className="mt-4 text-lg leading-relaxed text-fi-text/80">{t('real_intro_texte')}</p>
+          </div>
+        </section>
         {FAMILLES.map((f, k) => (
           <section key={f.id} id={f.id} className={`section scroll-mt-24 ${k % 2 ? 'bg-fi-mint/50' : ''}`}>
             <div className="wrap">
@@ -76,13 +114,8 @@ export default function Realisations() {
               <h2 className="text-display-md">{L(RECHERCHE.titre)}</h2>
             </div>
             <p className="reveal mt-5 max-w-3xl text-lg leading-relaxed text-fi-text/80">{L(RECHERCHE.texte)}</p>
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {RECHERCHE.projets.map((x) => (
-                <li key={x.nom} className="reveal rounded-2xl border border-fi-light bg-white p-6">
-                  <p className="font-display text-xl font-semibold tracking-wide text-fi-dark">{x.nom}</p>
-                  <p className="mt-1 text-sm text-fi-text/70">{x.cadre}</p>
-                </li>
-              ))}
+            <ul className="mt-10 grid grid-flow-row-dense gap-5 lg:grid-cols-2">
+              {RECHERCHE.projets.map((x) => <ProjetRecherche key={x.id} projet={x} />)}
             </ul>
 
             <div className="reveal mt-16 rounded-3xl deep-live text-white grain p-8 md:p-12 flex flex-col md:flex-row md:items-center gap-6">

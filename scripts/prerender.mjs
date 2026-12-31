@@ -139,7 +139,7 @@ try {
     ...liste('activites', D.ACTIVITES).map((x) => `- ${lien(F(x.titre), `/expertise#${x.id}`)} : ${F(x.texte) || F(x.sousTitre)}`), '',
     '## Réalisations',
     ...R.FAMILLES.flatMap((f) => f.projets.map((x) => `- ${lien(F(x.titre), `/realisations#${f.id}`)} : ${F(x.texte)} ${F(x.mission)}`.trim())),
-    `- ${lien(F(R.RECHERCHE.titre), `/realisations#${R.RECHERCHE.id}`)} : ${R.RECHERCHE.projets.map((x) => `${x.nom} (${x.cadre})`).join(', ')}.`, '',
+    `- ${lien(F(R.RECHERCHE.titre), `/realisations#${R.RECHERCHE.id}`)} : ${R.RECHERCHE.projets.map((x) => `${x.nom} (${x.financement})`).join(', ')}.`, '',
     '## Formations',
     ...liste('formations', D.FORMATIONS).map((x) => `- ${lien(F(x.titre), '/formations')}${x.duree ? ` (${x.duree} j)` : ''} : ${F(x.texte)}`), '',
     '## Questions fréquentes',
